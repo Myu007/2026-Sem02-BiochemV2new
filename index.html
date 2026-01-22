@@ -1,0 +1,4264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enhanced Quiz Application - 201 Questions</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+            transition: all 0.3s ease;
+        }
+
+        /* Dark Mode - FIXED VISIBILITY ISSUES */
+        body.dark-mode {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #e0e0e0;
+        }
+
+        body.dark-mode .header {
+            background: #2c2c54;
+            color: #e0e0e0;
+        }
+
+        body.dark-mode .quiz-section {
+            background: #2c2c54;
+            color: #e0e0e0;
+        }
+
+        body.dark-mode .controls-panel,
+        body.dark-mode .question-grid {
+            background: #2c2c54;
+            color: #e0e0e0;
+        }
+
+        /* FIXED: Dark mode title visibility */
+        body.dark-mode .title {
+            color: #e0e0e0 !important;
+        }
+
+        /* FIXED: Dark mode controls title visibility */
+        body.dark-mode .controls-title,
+        body.dark-mode .grid-title {
+            color: #e0e0e0 !important;
+        }
+
+        /* FIXED: Dark mode jump to question label visibility */
+        body.dark-mode .jump-to-question label {
+            color: #e0e0e0 !important;
+        }
+
+        /* FIXED: Dark mode question text visibility */
+        body.dark-mode .question-text {
+            color: #e0e0e0 !important;
+        }
+
+        body.dark-mode .answer-option {
+            background: #40407a;
+            border-color: #706fd3;
+            color: #e0e0e0;
+        }
+
+        body.dark-mode .answer-option:hover:not(.disabled) {
+            background: #5352ed;
+            border-color: #3742fa;
+        }
+
+        /* FIXED: Dark mode option labels (A, B, C, D, E) visibility */
+        body.dark-mode .option-label {
+            background: #706fd3 !important;
+            color: #ffffff !important;
+        }
+
+        /* FIXED: Dark mode correct/incorrect answer visibility */
+        body.dark-mode .answer-option.correct {
+            background: #4caf50 !important;
+            color: #ffffff !important;
+            border-color: #388e3c !important;
+        }
+
+        body.dark-mode .answer-option.incorrect {
+            background: #f44336 !important;
+            color: #ffffff !important;
+            border-color: #d32f2f !important;
+        }
+
+        body.dark-mode .answer-option.correct .option-label,
+        body.dark-mode .answer-option.incorrect .option-label {
+            background: rgba(255, 255, 255, 0.3) !important;
+            color: #ffffff !important;
+        }
+
+        /* FIXED: Dark mode correct answer mode visibility */
+        body.dark-mode .answer-option.correct-answer-mode {
+            background: #4caf50 !important;
+            color: #ffffff !important;
+            border: 2px solid #388e3c !important;
+            font-weight: 600;
+        }
+
+        body.dark-mode .answer-option.other-answer-mode {
+            background: #40407a !important;
+            color: #b0b0b0 !important;
+            border: 1px solid #706fd3 !important;
+            opacity: 0.7;
+        }
+
+        body.dark-mode .grid-item {
+            background: #40407a;
+            border-color: #706fd3;
+            color: #e0e0e0;
+        }
+
+        body.dark-mode .grid-item:hover {
+            background: #5352ed;
+            border-color: #3742fa;
+        }
+
+        /* Exam Mode Body Styles */
+        body.exam-mode {
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        body.exam-mode.dark-mode {
+            background: #1a1a2e;
+            color: #e0e0e0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+
+        /* Exam Mode Container */
+        body.exam-mode .container {
+            max-width: 100%;
+            padding: 0;
+            margin: 0;
+        }
+
+        .header {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            transition: all 0.3s ease;
+        }
+
+        /* Exam Mode Header */
+        body.exam-mode .header {
+            background: #e8e8e8;
+            border-radius: 0;
+            margin-bottom: 0;
+            padding: 15px 20px;
+            box-shadow: none;
+            border-bottom: 1px solid #ddd;
+        }
+
+        body.exam-mode.dark-mode .header {
+            background: #2c2c54;
+            border-bottom: 1px solid #40407a;
+        }
+
+        .title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #2c3e50;
+            transition: all 0.3s ease;
+        }
+
+        /* Exam Mode Title */
+        body.exam-mode .title {
+            font-size: 16px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        body.exam-mode.dark-mode .title {
+            color: #e0e0e0;
+        }
+
+        .timer-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            transition: all 0.3s ease;
+        }
+
+        /* Exam Mode Timer Section */
+        body.exam-mode .timer-section {
+            gap: 20px;
+        }
+
+        .timer-settings {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #f8f9fa;
+            padding: 8px 15px;
+            border-radius: 20px;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+
+        .timer-settings.hidden {
+            opacity: 0;
+            transform: scale(0.8);
+            pointer-events: none;
+            height: 0;
+            padding: 0;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        /* Exam Mode Timer Settings - Show in exam mode */
+        body.exam-mode .timer-settings {
+            display: flex;
+        }
+
+        /* NEW: Question Shuffle Settings for Exam Mode */
+        .question-shuffle-settings {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            background: #fff3e0;
+            padding: 8px 15px;
+            border-radius: 20px;
+            border: 2px solid #ff9800;
+            transition: all 0.3s ease;
+        }
+
+        .question-shuffle-settings.hidden {
+            opacity: 0;
+            transform: scale(0.8);
+            pointer-events: none;
+            height: 0;
+            padding: 0;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        /* Show question shuffle settings only in exam mode */
+        body.exam-mode .question-shuffle-settings {
+            display: flex;
+        }
+
+        .question-count-settings {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            background: #e3f2fd;
+            padding: 8px 15px;
+            border-radius: 20px;
+            border: 2px solid #2196f3;
+            transition: all 0.3s ease;
+        }
+
+        .question-count-settings.hidden {
+            opacity: 0;
+            transform: scale(0.8);
+            pointer-events: none;
+            height: 0;
+            padding: 0;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        /* Show question count settings only in exam mode */
+        body.exam-mode .question-count-settings {
+            display: flex;
+        }
+
+        .timer-input, .count-input {
+            width: 60px;
+            padding: 5px 8px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .timer-label, .count-label, .shuffle-label {
+            font-size: 12px;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .timer-start-btn, .count-reset-btn, .shuffle-toggle-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 6px 12px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 500;
+            transition: background 0.3s;
+        }
+
+        .timer-start-btn:hover, .count-reset-btn:hover, .shuffle-toggle-btn:hover {
+            background: #218838;
+        }
+
+        .count-reset-btn {
+            background: #2196f3;
+        }
+
+        .count-reset-btn:hover {
+            background: #1976d2;
+        }
+
+        .shuffle-toggle-btn {
+            background: #ff9800;
+        }
+
+        .shuffle-toggle-btn:hover {
+            background: #f57c00;
+        }
+
+        .shuffle-toggle-btn.active {
+            background: #4caf50;
+        }
+
+        .shuffle-toggle-btn.active:hover {
+            background: #388e3c;
+        }
+
+        .timer {
+            background: #ffebee;
+            border: 2px solid #f44336;
+            border-radius: 25px;
+            padding: 8px 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #d32f2f;
+            font-weight: 600;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        /* Exam Mode Timer */
+        body.exam-mode .timer {
+            background: #ffcdd2;
+            border: 1px solid #f44336;
+            border-radius: 8px;
+            padding: 8px 15px;
+            color: #d32f2f;
+            font-size: 14px;
+        }
+
+        .timer.active {
+            background: #e8f5e8;
+            border-color: #4caf50;
+            color: #2e7d32;
+        }
+
+        /* Exam Mode Active Timer */
+        body.exam-mode .timer.active {
+            background: #ffcdd2;
+            border-color: #f44336;
+            color: #d32f2f;
+        }
+
+        /* NEW: Question Shuffle Display */
+        .question-shuffle-display {
+            background: #fff3e0;
+            border: 1px solid #ff9800;
+            border-radius: 8px;
+            padding: 8px 15px;
+            display: none;
+            align-items: center;
+            gap: 8px;
+            color: #e65100;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        body.exam-mode .question-shuffle-display {
+            display: flex;
+        }
+
+        .question-shuffle-display.active {
+            background: #e8f5e8;
+            border-color: #4caf50;
+            color: #2e7d32;
+        }
+
+        /* NEW: Question Count Display */
+        .question-count-display {
+            background: #e3f2fd;
+            border: 1px solid #2196f3;
+            border-radius: 8px;
+            padding: 8px 15px;
+            display: none;
+            align-items: center;
+            gap: 8px;
+            color: #1565c0;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        body.exam-mode .question-count-display {
+            display: flex;
+        }
+
+        .timer-reset-btn, .shuffle-reset-btn, .count-reset-display-btn {
+            background: #ff5722;
+            color: white;
+            border: none;
+            border-radius: 15px;
+            padding: 4px 12px;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 500;
+            margin-left: 10px;
+            transition: all 0.3s ease;
+            opacity: 0;
+            transform: scale(0.8);
+        }
+
+        .timer-reset-btn.visible,
+        .shuffle-reset-btn.visible,
+        .count-reset-display-btn.visible {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .timer-reset-btn:hover,
+        .shuffle-reset-btn:hover,
+        .count-reset-display-btn:hover {
+            background: #e64a19;
+        }
+
+        .count-reset-display-btn {
+            background: #2196f3;
+        }
+
+        .count-reset-display-btn:hover {
+            background: #1976d2;
+        }
+
+        .timer-expired-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .timer-expired-overlay.visible {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .timer-expired-message {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .result-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1001;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .result-overlay.visible {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .result-message {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 90%;
+        }
+
+        .result-message.passed {
+            border-left: 5px solid #4caf50;
+        }
+
+        .result-message.failed {
+            border-left: 5px solid #f44336;
+        }
+
+        .result-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .result-title.passed {
+            color: #4caf50;
+        }
+
+        .result-title.failed {
+            color: #f44336;
+        }
+
+        .result-stats {
+            font-size: 16px;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .exit-btn {
+            background: #37474f;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+            transition: background 0.3s;
+        }
+
+        .exit-btn:hover {
+            background: #455a64;
+        }
+
+        /* Exam Mode Exit Button */
+        body.exam-mode .exit-btn {
+            background: #2c3e50;
+            padding: 8px 15px;
+            font-size: 14px;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 20px;
+            transition: all 0.3s ease;
+        }
+
+        /* Exam Mode Main Content */
+        body.exam-mode .main-content {
+            grid-template-columns: 1fr;
+            gap: 0;
+            background: #f5f5f5;
+        }
+
+        body.exam-mode.dark-mode .main-content {
+            background: #1a1a2e;
+        }
+
+        .quiz-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            transition: opacity 0.3s ease, all 0.3s ease;
+        }
+
+        /* Exam Mode Quiz Section */
+        body.exam-mode .quiz-section {
+            background: #f5f5f5;
+            border-radius: 0;
+            padding: 20px;
+            box-shadow: none;
+            margin-bottom: 0;
+        }
+
+        body.exam-mode.dark-mode .quiz-section {
+            background: #1a1a2e;
+        }
+
+        .quiz-section.timer-expired {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        .question-header {
+            background: #3f51b5;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+        }
+
+        /* Exam Mode Question Header */
+        body.exam-mode .question-header {
+            background: #0D0A69;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            padding: 12px 20px;
+            justify-content: space-between;
+        }
+
+        .question-number {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        /* Exam Mode Question Number */
+        body.exam-mode .question-number {
+            background: #34495e;
+            border-radius: 4px;
+            padding: 4px 8px;
+            font-size: 14px;
+            min-width: 40px;
+            text-align: center;
+        }
+
+        .question-counter {
+            background: #4caf50;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 600;
+            display: none;
+        }
+
+        /* Exam Mode Question Counter */
+        body.exam-mode .question-counter {
+            display: inline-block;
+        }
+
+        .question-text {
+            font-size: 18px;
+            line-height: 1.6;
+            margin-bottom: 25px;
+            color: #2c3e50;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        /* Exam Mode Question Text - NO OVERLAPPING NUMBER */
+        body.exam-mode .question-text {
+            font-size: 16px;
+            margin-bottom: 20px;
+            color: #333;
+            line-height: 1.5;
+        }
+
+        body.exam-mode.dark-mode .question-text {
+            color: #e0e0e0;
+        }
+
+        .answers {
+            space-y: 12px;
+        }
+
+        .answer-option {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 15px 20px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+
+        /* Exam Mode Answer Options */
+        body.exam-mode .answer-option {
+            background: #f5f5f5;
+            border: 1px solid #ddd;
+            border-radius: 0;
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            align-items: center;
+        }
+
+        body.exam-mode.dark-mode .answer-option {
+            background: #40407a;
+            border-color: #706fd3;
+            color: #e0e0e0;
+        }
+
+        .answer-option:hover:not(.disabled) {
+            background: #e3f2fd;
+            border-color: #2196f3;
+            transform: translateY(-2px);
+        }
+
+        /* Exam Mode Answer Option Hover */
+        body.exam-mode .answer-option:hover:not(.disabled) {
+            background: #e8f4fd;
+            border-color: #2196f3;
+            transform: none;
+        }
+
+        body.exam-mode.dark-mode .answer-option:hover:not(.disabled) {
+            background: #5352ed;
+            border-color: #3742fa;
+        }
+
+        .answer-option.selected {
+            background: #2196f3;
+            color: white;
+            border-color: #1976d2;
+        }
+
+        /* Exam Mode Selected Answer */
+        body.exam-mode .answer-option.selected {
+            background: #2196f3;
+            color: white;
+            border-color: #1976d2;
+        }
+
+        .answer-option.correct {
+            background: #4caf50;
+            color: white;
+            border-color: #388e3c;
+        }
+
+        .answer-option.incorrect {
+            background: #f44336;
+            color: white;
+            border-color: #d32f2f;
+        }
+
+        .answer-option.correct-answer-mode {
+            background: #e8f5e8;
+            color: #2e7d32;
+            border: 2px solid #4caf50;
+            font-weight: 600;
+        }
+
+        .answer-option.other-answer-mode {
+            background: #f5f5f5;
+            color: #757575;
+            border: 1px solid #e0e0e0;
+            opacity: 0.7;
+        }
+
+        .answer-option.disabled {
+            cursor: not-allowed;
+        }
+
+        .answer-option.timer-expired {
+            opacity: 0.4;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        .option-label {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 14px;
+            flex-shrink: 0;
+            transition: all 0.3s ease;
+            color: #333;
+        }
+
+        /* Exam Mode Option Label */
+        body.exam-mode .option-label {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2px solid #ccc;
+            background: white;
+            font-size: 0;
+            position: relative;
+        }
+
+        body.exam-mode .answer-option.selected .option-label {
+            background: #2196f3;
+            border-color: #2196f3;
+        }
+
+        body.exam-mode .answer-option.selected .option-label::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: white;
+        }
+
+        .answer-option.selected .option-label,
+        .answer-option.correct .option-label,
+        .answer-option.incorrect .option-label {
+            background: rgba(255, 255, 255, 0.3);
+            color: white;
+        }
+
+        .option-text {
+            flex: 1;
+            line-height: 1.4;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+            transition: all 0.3s ease;
+        }
+
+        /* Exam Mode Navigation */
+        body.exam-mode .navigation {
+            justify-content: flex-start;
+            gap: 15px;
+            border-top: none;
+            margin-top: 20px;
+            padding-top: 0;
+        }
+
+        .nav-btn {
+            background: #3f51b5;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 24px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background 0.3s;
+        }
+
+        /* Exam Mode Navigation Buttons */
+        body.exam-mode .nav-btn {
+            background: #2196f3;
+            border-radius: 4px;
+            padding: 8px 16px;
+            font-size: 14px;
+        }
+
+        .nav-btn:hover {
+            background: #303f9f;
+        }
+
+        body.exam-mode .nav-btn:hover {
+            background: #1976d2;
+        }
+
+        .nav-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            transition: all 0.3s ease;
+        }
+
+        /* Exam Mode Sidebar - HIDE IN EXAM MODE */
+        body.exam-mode .sidebar {
+            display: none;
+        }
+
+        .controls-panel {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .controls-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+
+        .mode-toggles {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toggle-btn {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 10px 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .toggle-btn:hover {
+            background: #e9ecef;
+        }
+
+        .toggle-btn.active {
+            background: #3f51b5;
+            color: white;
+            border-color: #3f51b5;
+        }
+
+        .jump-to-question {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .jump-to-question label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #2c3e50;
+        }
+
+        .jump-input-group {
+            display: flex;
+            gap: 8px;
+        }
+
+        .jump-input {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .jump-btn {
+            background: #2196f3;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 8px 16px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background 0.3s;
+        }
+
+        .jump-btn:hover {
+            background: #1976d2;
+        }
+
+        .question-grid {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .grid-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+            gap: 8px;
+        }
+
+        .grid-item {
+            width: 40px;
+            height: 40px;
+            border: 2px solid #e9ecef;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 12px;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        .grid-item:hover {
+            background: #e3f2fd;
+            border-color: #2196f3;
+        }
+
+        .grid-item.current {
+            background: #3f51b5;
+            color: white;
+            border-color: #3f51b5;
+        }
+
+        .grid-item.answered {
+            background: #4caf50;
+            color: white;
+            border-color: #4caf50;
+        }
+        
+        /* NEW: Correct answer in grid (Green) */
+        .grid-item.correct {
+            background: #4caf50;
+            color: white;
+            border-color: #4caf50;
+        }
+        
+        /* NEW: Incorrect answer in grid (Red) */
+        .grid-item.incorrect {
+            background: #f44336;
+            color: white;
+            border-color: #f44336;
+        }
+
+        .grid-item.unanswered {
+            background: #ff9800;
+            color: white;
+            border-color: #ff9800;
+        }
+
+        /* FIXED: SINGLE Exam Mode Question Grid - Navy Blue Header and White Background */
+        .exam-question-grid {
+            display: none;
+            margin-top: 20px;
+        }
+
+        body.exam-mode .exam-question-grid {
+            display: block;
+        }
+
+        .exam-grid-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            background: #0D0A69;
+            padding: 10px 15px;
+            border-radius: 6px;
+            color: white;
+        }
+
+        .exam-grid-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: white;
+        }
+
+        .exam-grid-toggle {
+            background: #34495e;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 6px 12px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: background 0.3s;
+        }
+
+        .exam-grid-toggle:hover {
+            background: #4a6741;
+        }
+
+        /* FIXED: White background for exam grid container */
+        .exam-grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(35px, 1fr));
+            gap: 6px;
+            max-height: 200px;
+            overflow-y: auto;
+            transition: all 0.3s ease;
+            background: white;
+            padding: 15px;
+            border-radius: 0 0 6px 6px;
+        }
+
+        .exam-grid-container.collapsed {
+            max-height: 0;
+            overflow: hidden;
+            opacity: 0;
+            padding: 0;
+        }
+
+        /* FIXED: Exam Grid Items - Red color like reference image */
+        .exam-grid-item {
+            width: 35px;
+            height: 35px;
+            border: 1px solid #c0392b;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 11px;
+            transition: all 0.3s;
+            background: #e74c3c;
+            color: white;
+        }
+
+        .exam-grid-item:hover {
+            background: #c0392b;
+        }
+
+        .exam-grid-item.current {
+            background: #3498db;
+            border-color: #2980b9;
+        }
+
+        /* Answered questions - Red background like in reference */
+        .exam-grid-item.answered {
+            background: #e74c3c;
+            border-color: #c0392b;
+        }
+
+        /* Unanswered questions - Red background like in reference */
+        .exam-grid-item.unanswered {
+            background: #e74c3c;
+            border-color: #c0392b;
+        }
+
+        /* FIXED: Hide mobile question dropdown in exam mode */
+        .mobile-question-dropdown {
+            display: none;
+            margin-top: 20px;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+        }
+
+        /* FIXED: Hide mobile dropdown in exam mode */
+        body.exam-mode .mobile-question-dropdown {
+            display: none !important;
+        }
+
+        .dropdown-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            cursor: pointer;
+        }
+
+        .dropdown-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .dropdown-arrow {
+            font-size: 18px;
+            transition: transform 0.3s ease;
+        }
+
+        .dropdown-arrow.expanded {
+            transform: rotate(180deg);
+        }
+
+        .dropdown-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .dropdown-content.expanded {
+            max-height: 300px;
+            overflow-y: auto; /* Added scroll functionality */
+            padding-bottom: 10px;
+        }
+
+        /* Mobile Responsiveness */
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+
+            .timer-section {
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+
+            .quiz-section {
+                padding: 20px;
+            }
+
+            .question-text {
+                font-size: 16px;
+            }
+
+            .answer-option {
+                padding: 12px 15px;
+                gap: 10px;
+            }
+
+            .option-label {
+                width: 25px;
+                height: 25px;
+                font-size: 12px;
+            }
+
+            .navigation {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .nav-btn {
+                width: 100%;
+                padding: 12px;
+            }
+
+            .sidebar {
+                order: -1;
+            }
+
+            .controls-panel,
+            .question-grid {
+                padding: 15px;
+            }
+
+            .grid-container {
+                grid-template-columns: repeat(auto-fill, minmax(35px, 1fr));
+                gap: 6px;
+            }
+
+            .grid-item {
+                width: 35px;
+                height: 35px;
+                font-size: 11px;
+            }
+
+            /* Show mobile dropdown instead of sidebar grid in NON-EXAM mode only */
+            .question-grid {
+                display: none;
+            }
+
+            .mobile-question-dropdown {
+                display: block;
+            }
+
+            /* FIXED: Hide mobile dropdown in exam mode on mobile too */
+            body.exam-mode .mobile-question-dropdown {
+                display: none !important;
+            }
+
+            /* Exam Mode Mobile Adjustments */
+            body.exam-mode .container {
+                padding: 0;
+            }
+
+            body.exam-mode .header {
+                padding: 10px 15px;
+                flex-direction: row;
+                justify-content: space-between;
+            }
+
+            body.exam-mode .timer-section {
+                gap: 10px;
+            }
+
+            body.exam-mode .quiz-section {
+                padding: 15px;
+            }
+
+            body.exam-mode .question-text {
+                font-size: 14px;
+                margin-bottom: 15px;
+            }
+
+            body.exam-mode .answer-option {
+                padding: 10px 12px;
+                margin-bottom: 6px;
+            }
+
+            body.exam-mode .option-label {
+                width: 18px;
+                height: 18px;
+            }
+
+            body.exam-mode .navigation {
+                flex-direction: row;
+                gap: 10px;
+                margin-top: 15px;
+            }
+
+            body.exam-mode .nav-btn {
+                padding: 6px 12px;
+                font-size: 12px;
+                width: auto;
+            }
+        }
+
+        /* Extra small screens */
+        @media (max-width: 480px) {
+            .title {
+                font-size: 18px;
+            }
+
+            body.exam-mode .title {
+                font-size: 14px;
+            }
+
+            .timer-input, .count-input {
+                width: 50px;
+                font-size: 12px;
+            }
+
+            .timer {
+                padding: 6px 12px;
+                font-size: 12px;
+            }
+
+            body.exam-mode .timer {
+                padding: 6px 10px;
+                font-size: 12px;
+            }
+
+            .question-text {
+                font-size: 14px;
+            }
+
+            body.exam-mode .question-text {
+                font-size: 13px;
+            }
+
+            .answer-option {
+                padding: 10px 12px;
+            }
+
+            body.exam-mode .answer-option {
+                padding: 8px 10px;
+            }
+
+            .option-text {
+                font-size: 14px;
+            }
+
+            .grid-container {
+                grid-template-columns: repeat(auto-fill, minmax(30px, 1fr));
+                gap: 4px;
+            }
+
+            .grid-item {
+                width: 30px;
+                height: 30px;
+                font-size: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="title">Enhanced Quiz Application</div>
+            <div class="timer-section">
+                <div class="timer-settings">
+                    <span class="timer-label">Minutes:</span>
+                    <input type="number" class="timer-input" id="minutesInput" value="30" min="1" max="180">
+                    <span class="timer-label">Seconds:</span>
+                    <input type="number" class="timer-input" id="secondsInput" value="0" min="0" max="59">
+                    <button class="timer-start-btn" onclick="startTimer()">Start</button>
+                </div>
+                
+                <div class="question-shuffle-settings">
+                    <span class="shuffle-label">🔀 Shuffle Questions:</span>
+                    <button class="shuffle-toggle-btn" id="shuffleToggleBtn" onclick="toggleQuestionShuffle()">Enable</button>
+                </div>
+                
+                <div class="question-count-settings">
+                    <span class="count-label">Questions:</span>
+                    <input type="number" class="count-input" id="questionCountInput" value="201" min="1" max="201">
+                    <span class="count-label">/ 201</span>
+                    <button class="count-reset-btn" onclick="setQuestionCount()">Set</button>
+                </div>
+                
+                <div class="timer" id="timer">
+                    <span>⏰</span>
+                    <span id="timerDisplay">No timer set</span>
+                    <button class="timer-reset-btn" id="timerResetBtn" onclick="resetTimer()">Reset</button>
+                </div>
+                
+                <div class="question-shuffle-display" id="questionShuffleDisplay">
+                    <span>🔀</span>
+                    <span id="shuffleDisplayText">Shuffle: Off</span>
+                    <button class="shuffle-reset-btn" id="shuffleResetBtn" onclick="resetQuestionShuffle()">Reset</button>
+                </div>
+                
+                <div class="question-count-display" id="questionCountDisplay">
+                    <span>📊</span>
+                    <span id="countDisplayText">201 / 201</span>
+                    <button class="count-reset-display-btn" id="countResetDisplayBtn" onclick="resetQuestionCount()">Reset</button>
+                </div>
+                
+                <button class="exit-btn" onclick="exitQuiz()">
+                    <span>🚪</span>
+                    <span id="exitBtnText">Exit</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="quiz-section" id="quizSection">
+                <div class="question-header">
+                    <div class="question-number" id="questionNumber">Question 1</div>
+                    <div class="question-counter" id="questionCounter">1 / 201</div>
+                </div>
+                
+                <div class="question-text" id="questionText">
+                    Loading question...
+                </div>
+                
+                <div class="answers" id="answersContainer">
+                    </div>
+                
+                <div class="navigation">
+                    <button class="nav-btn" id="prevBtn" onclick="previousQuestion()" disabled>Previous</button>
+                    <button class="nav-btn" id="nextBtn" onclick="nextQuestion()">Next</button>
+                    <button class="nav-btn" id="finishBtn" onclick="finishQuiz()" style="display: none;">Finish</button>
+                    <button class="nav-btn" id="submitBtn" onclick="finishQuiz()" style="display: none;">Submit</button>
+                </div>
+
+                <div class="mobile-question-dropdown" id="mobileQuestionDropdown">
+                    <div class="dropdown-header" onclick="toggleMobileDropdown()">
+                        <div class="dropdown-title">Question Navigator</div>
+                        <div class="dropdown-arrow" id="dropdownArrow">▼</div>
+                    </div>
+                    <div class="dropdown-content" id="dropdownContent">
+                        <div class="grid-container" id="mobileQuestionGrid">
+                            </div>
+                    </div>
+                </div>
+
+                <div class="exam-question-grid" id="examQuestionGrid">
+                    <div class="exam-grid-header">
+                        <div class="exam-grid-title">Question Navigator</div>
+                        <button class="exam-grid-toggle" id="examGridToggle" onclick="toggleExamGrid()">Collapse</button>
+                    </div>
+                    <div class="exam-grid-container" id="examGridContainer">
+                        </div>
+                </div>
+            </div>
+
+            <div class="sidebar">
+                <div class="controls-panel">
+                    <div class="controls-title">Quiz Controls</div>
+                    <div class="mode-toggles">
+                        <button class="toggle-btn" id="darkModeBtn" onclick="toggleDarkMode()">🌙 Dark Mode</button>
+                        <button class="toggle-btn" id="answerModeBtn" onclick="toggleAnswerMode()">💡 Answer Mode</button>
+                        <button class="toggle-btn" id="questionShuffleModeBtn" onclick="toggleQuestionShuffleMode()">🔀 Shuffle Questions</button>
+                        <button class="toggle-btn" id="examModeBtn" onclick="toggleExamMode()">🎓 Simulate Exam Mode</button>
+                    </div>
+                    <div class="jump-to-question">
+                        <label for="jumpInput">Jump to Question:</label>
+                        <div class="jump-input-group">
+                            <input type="number" class="jump-input" id="jumpInput" min="1" max="201" placeholder="Enter question number">
+                            <button class="jump-btn" onclick="jumpToQuestionNumber()">Go</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="question-grid">
+                    <div class="grid-title">Question Navigator</div>
+                    <div class="grid-container" id="questionGrid">
+                        </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="timer-expired-overlay" id="timerExpiredOverlay">
+        <div class="timer-expired-message">
+            <h2>⏰ Time's Up!</h2>
+            <p>The timer has expired. Your quiz has been automatically submitted.</p>
+            <button class="nav-btn" onclick="hideTimerExpiredOverlay()">Continue</button>
+        </div>
+    </div>
+
+    <div class="result-overlay" id="resultOverlay">
+        <div class="result-message" id="resultMessage">
+            <div class="result-title" id="resultTitle">Quiz Completed!</div>
+            <div class="result-stats" id="resultStats">
+                </div>
+            <button class="nav-btn" onclick="hideResultOverlay()">Continue</button>
+        </div>
+    </div>
+
+    <script>
+        // Quiz data
+        const questions = [
+        {
+            question: "Which type of bond primarily stabilizes the secondary structure of proteins?",
+            answers: [
+                { text: "Hydrogen bonds", correct: true },
+                { text: "Ionic bonds", correct: false },
+                { text: "Disulfide bonds", correct: false },
+                { text: "Peptide bonds", correct: false },
+                { text: "Hydrophobic interactions", correct: false },
+            ]
+        },
+        {
+            question: "The peptide bond between two amino acids is best described as:",
+            answers: [
+                { text: "Partial double bond with restricted rotation", correct: true },
+                { text: "Purely single and rotatable", correct: false },
+                { text: "Purely double and rigid", correct: false },
+                { text: "Ionic bond with full charge separation", correct: false },
+                { text: "Hydrogen bond", correct: false },
+            ]
+        },
+        {
+            question: "The peptide bond in proteins is best described as:",
+            answers: [
+                { text: "A covalent bond with partial double-bond character", correct: true },
+                { text: "A pure single bond with free rotation", correct: false },
+                { text: "A hydrogen bond", correct: false },
+                { text: "A van der Waals interaction", correct: false },
+                { text: "An ionic bond", correct: false },
+            ]
+        },
+        {
+            question: "The β-turn (reverse turn) seen in globular proteins is mainly stabilized by which of the following?",
+            answers: [
+                { text: "Hydrogen bonding between the first and fourth peptide bonds", correct: true },
+                { text: "Disulfide bond between first and fourth amino acids", correct: false },
+                { text: "Hydrophobic interactions between non-polar residues", correct: false },
+                { text: "Ionic bonds between opposite charged side chains", correct: false },
+                { text: "Peptide bond resonance", correct: false },
+            ]
+        },
+        {
+            question: "The tertiary structure of a protein can be most specifically disrupted by:",
+            answers: [
+                { text: "Changes in ionic strength and pH", correct: true },
+                { text: "Mild heat only", correct: false },
+                { text: "Cleaving peptide bonds", correct: false },
+                { text: "Mutations affecting hydrogen bonding pattern", correct: false },
+                { text: "Enzymatic proteolysis", correct: false },
+            ]
+        },
+        {
+            question: "In prion diseases such as Creutzfeldt-Jakob disease, the major pathogenic event involves:",
+            answers: [
+                { text: "Conversion of α-helical regions into β-pleated sheets", correct: true },
+                { text: "Hydrolysis of peptide bonds by lysosomal enzymes", correct: false },
+                { text: "Random cleavage of disulfide bonds", correct: false },
+                { text: "Loss of primary amino acid sequence", correct: false },
+                { text: "Autoimmune destruction of neuronal proteins", correct: false },
+            ]
+        },
+        {
+            question: "Which of the following statements best explains the amphipathic nature of α-helices in globular proteins?",
+            answers: [
+                { text: "They contain alternating polar and nonpolar amino acids on the same face", correct: true },
+                { text: "They contain only hydrophobic amino acids throughout the helix", correct: false },
+                { text: "They contain polar residues at the N-terminal and nonpolar at the C-terminal", correct: false },
+                { text: "They contain equal numbers of acidic and basic residues", correct: false },
+                { text: "They are stabilized only by disulfide bridges", correct: false },
+            ]
+        },
+        {
+            question: "A mutation replacing glycine with a bulky residue like valine in collagen leads to:",
+            answers: [
+                { text: "Defective triple helix and impaired fibril formation", correct: true },
+                { text: "Increased triple helix stability", correct: false },
+                { text: "Enhanced disulfide bond formation", correct: false },
+                { text: "Resistance to collagenase degradation", correct: false },
+                { text: "Increased hydroxylation of proline", correct: false },
+            ]
+        },
+        {
+            question: "Which of the following pairs of amino acids can participate in ionic interactions within a protein?",
+            answers: [
+                { text: "Glutamate and Lysine", correct: true },
+                { text: "Serine and Threonine", correct: false },
+                { text: "Glycine and Alanine", correct: false },
+                { text: "Valine and Leucine", correct: false },
+                { text: "Phenylalanine and Tyrosine", correct: false },
+            ]
+        },
+        {
+            question: "In α-keratin, the structural strength is mainly due to:",
+            answers: [
+                { text: "Disulfide cross-linking between polypeptide chains", correct: true },
+                { text: "Extensive hydrogen bonding between parallel chains", correct: false },
+                { text: "Ionic bonds between acidic and basic residues", correct: false },
+                { text: "Peptide bond resonance", correct: false },
+                { text: "Metal ion coordination", correct: false },
+            ]
+        },
+        {
+            question: "Which plasma protein is primarily responsible for maintaining oncotic pressure in blood?",
+            answers: [
+                { text: "Albumin", correct: true },
+                { text: "α1-antitrypsin", correct: false },
+                { text: "Fibrinogen", correct: false },
+                { text: "Globulin", correct: false },
+                { text: "Haptoglobin", correct: false },
+            ]
+        },
+        {
+            question: "Which of the following is a β-globulin responsible for iron transport?",
+            answers: [
+                { text: "Transferrin", correct: true },
+                { text: "Ceruloplasmin", correct: false },
+                { text: "Haptoglobin", correct: false },
+                { text: "α1-acid glycoprotein", correct: false },
+                { text: "α2-macroglobulin", correct: false },
+            ]
+        },
+        {
+            question: "Which plasma protein increases during acute inflammation (positive acute phase reactant)?",
+            answers: [
+                { text: "α1-antitrypsin", correct: true },
+                { text: "Albumin", correct: false },
+                { text: "Transferrin", correct: false },
+                { text: "Thyroxine-binding globulin", correct: false },
+                { text: "Prealbumin", correct: false },
+            ]
+        },
+        {
+            question: "Which plasma protein binds free hemoglobin released from lysed red blood cells?",
+            answers: [
+                { text: "Haptoglobin", correct: true },
+                { text: "Hemopexin", correct: false },
+                { text: "Transferrin", correct: false },
+                { text: "Albumin", correct: false },
+                { text: "Ceruloplasmin", correct: false },
+            ]
+        },
+        {
+            question: "Which of the following fibrous proteins forms triple-helical structures providing tensile strength to tissues?",
+            answers: [
+                { text: "Collagen", correct: true },
+                { text: "Keratin", correct: false },
+                { text: "Myosin", correct: false },
+                { text: "Elastin", correct: false },
+                { text: "Fibrin", correct: false },
+            ]
+        },
+        {
+            question: "Which of the following is a fibrous protein rich in cysteine residues forming disulfide cross-links?",
+            answers: [
+                { text: "Keratin", correct: true },
+                { text: "Collagen", correct: false },
+                { text: "Elastin", correct: false },
+                { text: "Actin", correct: false },
+                { text: "Tubulin", correct: false },
+            ]
+        },
+        {
+            question: "The sharp “M-spike” in the γ-region of serum protein electrophoresis is seen in:",
+            answers: [
+                { text: "Multiple myeloma", correct: true },
+                { text: "Cirrhosis", correct: false },
+                { text: "Acute inflammation", correct: false },
+                { text: "Nephrotic syndrome", correct: false },
+                { text: "Severe malnutrition", correct: false },
+            ]
+        },
+        {
+            question: "Which acute-phase protein increases most rapidly after tissue injury and is clinically used as a sensitive marker of inflammation?",
+            answers: [
+                { text: "C-reactive protein", correct: true },
+                { text: "Fibrinogen", correct: false },
+                { text: "α1-acid glycoprotein", correct: false },
+                { text: "Ceruloplasmin", correct: false },
+                { text: "Haptoglobin", correct: false },
+            ]
+        },
+        {
+            question: "The smallest unit of an antigen that can bind to an antibody is called:",
+            answers: [
+                { text: "Epitope", correct: true },
+                { text: "Paratope", correct: false },
+                { text: "Hapten", correct: false },
+                { text: "Fab region", correct: false },
+                { text: "Complementarity-determining region", correct: false },
+            ]
+        },
+        {
+            question: "The part of an antibody molecule that binds specifically to the antigen is known as:",
+            answers: [
+                { text: "Fab region", correct: true },
+                { text: "Fc region", correct: false },
+                { text: "Hinge region", correct: false },
+                { text: "Light-chain constant region", correct: false },
+                { text: "J-chain", correct: false },
+            ]
+        },
+        {
+            question: "Which of the following is the first step in the classical complement pathway?",
+            answers: [
+                { text: "Binding of C1 to antigen–antibody complex", correct: true },
+                { text: "Activation of C3", correct: false },
+                { text: "Formation of MAC", correct: false },
+                { text: "Activation of C9", correct: false },
+                { text: "Binding of C5b to the membrane", correct: false },
+            ]
+        },
+        {
+            question: "The process by which antibodies coat antigens to enhance phagocytosis by macrophages is called:",
+            answers: [
+                { text: "Opsonization", correct: true },
+                { text: "Neutralization", correct: false },
+                { text: "Precipitation", correct: false },
+                { text: "Complement fixation", correct: false },
+                { text: "Agglutination", correct: false },
+            ]
+        },
+        {
+            question: "In an ELISA test for detecting antibodies against HIV, the enzyme-linked secondary antibody is designed to bind to:",
+            answers: [
+                { text: "The Fc region of the patient’s antibody", correct: true },
+                { text: "The antigen coated on the plate", correct: false },
+                { text: "The Fab region of the patient’s antibody", correct: false },
+                { text: "The viral nucleic acid", correct: false },
+                { text: "The complement component C3b", correct: false },
+            ]
+        },
+        {
+            question: "The main difference between a monoclonal and a polyclonal antibody is that:",
+            answers: [
+                { text: "Monoclonal antibodies recognize only one specific epitope", correct: true },
+                { text: "Polyclonal antibodies are produced by hybridoma technology", correct: false },
+                { text: "Monoclonal antibodies recognize only one specific epitope", correct: false },
+                { text: "Polyclonal antibodies are of only one isotype", correct: false },
+                { text: "Monoclonal antibodies are found naturally in serum", correct: false },
+            ]
+        },
+        {
+            question: "The \"zone of equivalence\" in an antigen-antibody precipitation curve refers to:",
+            answers: [
+                { text: "Optimal antigen–antibody ratio producing maximal precipitation", correct: true },
+                { text: "Antibody excess with no precipitation", correct: false },
+                { text: "Antigen excess with no precipitation", correct: false },
+                { text: "Complement inactivation region", correct: false },
+                { text: "Denatured antibody aggregation", correct: false },
+            ]
+        },
+        {
+            question: "The light chains of an immunoglobulin can be of two types:",
+            answers: [
+                { text: "Kappa and Lambda", correct: true },
+                { text: "Alpha and Beta", correct: false },
+                { text: "Delta and Gamma", correct: false },
+                { text: "Heavy and Light", correct: false },
+                { text: "Mu and Epsilon", correct: false },
+            ]
+        },
+        {
+            question: "In Ehlers–Danlos syndrome, the most likely biochemical defect involves:",
+            answers: [
+                { text: "Collagen hydroxylation", correct: true },
+                { text: "Cross-linking of elastin", correct: false },
+                { text: "Glycosylation of hemoglobin", correct: false },
+                { text: "Heme synthesis", correct: false },
+                { text: "Protein phosphorylation", correct: false },
+            ]
+        },
+        {
+            question: "Which cellular organelle is primarily involved in protein targeting and sorting?",
+            answers: [
+                { text: "Golgi apparatus", correct: true },
+                { text: "Endoplasmic reticulum", correct: false },
+                { text: "Nucleus", correct: false },
+                { text: "Mitochondria", correct: false },
+                { text: "Lysosome", correct: false },
+            ]
+        },
+        {
+            question: "The signal sequence that directs a newly synthesized protein to the endoplasmic reticulum is located on:",
+            answers: [
+                { text: "The N-terminus of the nascent polypeptide", correct: true },
+                { text: "The C-terminus of the polypeptide", correct: false },
+                { text: "The mRNA 5′ cap", correct: false },
+                { text: "The tRNA molecule", correct: false },
+                { text: "Ribosomal RNA", correct: false },
+            ]
+        },
+        {
+            question: "Which of the following hemoglobins has the highest affinity for oxygen?",
+            answers: [
+                { text: "HbF", correct: true },
+                { text: "HbA", correct: false },
+                { text: "HbA2", correct: false },
+                { text: "Methemoglobin", correct: false },
+                { text: "HbS", correct: false },
+            ]
+        },
+        {
+            question: "The major adult form of hemoglobin is composed of which of the following chain combinations?",
+            answers: [
+                { text: "α₂β₂", correct: true },
+                { text: "α₂γ₂", correct: false },
+                { text: "α₂δ₂", correct: false },
+                { text: "β₂γ₂", correct: false },
+                { text: "α₂ε₂", correct: false },
+            ]
+        },
+        {
+            question: "Methemoglobinemia is characterized by:",
+            answers: [
+                { text: "Iron in ferric (Fe³⁺) state instead of ferrous (Fe²⁺)", correct: true },
+                { text: "Increased O₂ carrying capacity", correct: false },
+                { text: "Excess 2,3-BPG binding to heme", correct: false },
+                { text: "Increased oxygen dissociation", correct: false },
+                { text: "Substitution of γ-chain by β-chain", correct: false },
+            ]
+        },
+        {
+            question: "β-thalassemia results from:",
+            answers: [
+                { text: "Point mutation in β-globin gene reducing its synthesis", correct: true },
+                { text: "Complete deletion of β-globin gene", correct: false },
+                { text: "Amino acid substitution in α-chain", correct: false },
+                { text: "Iron deficiency", correct: false },
+                { text: "Excessive heme degradation", correct: false },
+            ]
+        },
+        {
+            question: "In I-cell disease (inclusion-cell disease), the primary biochemical defect is:",
+            answers: [
+                { text: "Failure of phosphorylation of mannose residues", correct: true },
+                { text: "Defective hydroxylation of lysine residues", correct: false },
+                { text: "Deficiency of lysosomal hydrolase synthesis", correct: false },
+                { text: "Absence of peroxisomes", correct: false },
+                { text: "Defective oxidative phosphorylation", correct: false },
+            ]
+        },
+        {
+            question: "In sickle cell anemia, which specific amino acid substitution occurs in the β-chain of hemoglobin?",
+            answers: [
+                { text: "Glutamic acid → Valine", correct: true },
+                { text: "Valine → Glutamic acid", correct: false },
+                { text: "Lysine → Glutamic acid", correct: false },
+                { text: "Glutamic acid → Lysine", correct: false },
+                { text: "Tyrosine → Cysteine", correct: false },
+            ]
+        },
+        {
+            question: "Which enzyme converts methemoglobin back to hemoglobin?",
+            answers: [
+                { text: "NADH-dependent cytochrome b₅ reductase", correct: true },
+                { text: "Catalase", correct: false },
+                { text: "Glutathione peroxidase", correct: false },
+                { text: "Superoxide dismutase", correct: false },
+                { text: "G6PD", correct: false },
+            ]
+        },
+        {
+            question: "During protein synthesis, the signal recognition particle (SRP) performs which of the following key functions?",
+            answers: [
+                { text: "Directs ribosome–nascent chain complex to the rough ER membrane", correct: true },
+                { text: "Catalyzes peptide bond formation", correct: false },
+                { text: "Recognizes stop codons for translation termination", correct: false },
+                { text: "Transports mRNA from nucleus to cytosol", correct: false },
+                { text: "Transfers growing polypeptide to lysosome", correct: false },
+            ]
+        },
+        {
+            question: "The oxygen dissociation curve of hemoglobin is sigmoid because:",
+            answers: [
+                { text: "O₂ binding to one heme increases affinity of others (positive cooperativity)", correct: true },
+                { text: "Each heme binds oxygen independently", correct: false },
+                { text: "Hemoglobin is monomeric", correct: false },
+                { text: "Hb binds O₂ and CO₂ at the same site", correct: false },
+                { text: "Bohr effect decreases O₂ affinity", correct: false },
+            ]
+        },
+        {
+            question: "Which of the following statements best defines an enzyme?",
+            answers: [
+                { text: "A catalyst that increases reaction rate without being consumed", correct: true },
+                { text: "A protein that binds to DNA and alters gene expression", correct: false },
+                { text: "A molecule that changes the equilibrium constant of a reaction", correct: false },
+                { text: "A protein that lowers activation energy and changes ΔG of the reaction", correct: false },
+                { text: "A molecule that permanently alters substrate structure", correct: false },
+            ]
+        },
+        {
+            question: "The class of enzymes that catalyze the transfer of phosphate groups from ATP to another molecule is:",
+            answers: [
+                { text: "Transferases", correct: true },
+                { text: "Lyases", correct: false },
+                { text: "Ligases", correct: false },
+                { text: "Hydrolases", correct: false },
+                { text: "Oxidoreductases", correct: false },
+            ]
+        },
+        {
+            question: "Which enzyme class catalyzes oxidation–reduction reactions?",
+            answers: [
+                { text: "Oxidoreductases", correct: true },
+                { text: "Lyases", correct: false },
+                { text: "Transferases", correct: false },
+                { text: "Isomerases", correct: false },
+                { text: "Hydrolases", correct: false },
+            ]
+        },
+        {
+            question: "Enzymes increase reaction rate by:",
+            answers: [
+                { text: "Lowering activation energy", correct: true },
+                { text: "Changing the Gibbs free energy of reaction", correct: false },
+                { text: "Increasing temperature of reaction", correct: false },
+                { text: "Increasing substrate concentration", correct: false },
+                { text: "Changing the equilibrium constant", correct: false },
+            ]
+        },
+        {
+            question: "Which of the following changes is seen with a non-competitive inhibitor?",
+            answers: [
+                { text: "Vmax decreases, Km remains same", correct: true },
+                { text: "Km increases, Vmax remains same", correct: false },
+                { text: "Both Km and Vmax increase", correct: false },
+                { text: "Both Km and Vmax decrease", correct: false },
+                { text: "Km decreases, Vmax remains same", correct: false },
+            ]
+        },
+        {
+            question: "Which of the following statements correctly describes competitive inhibition?",
+            answers: [
+                { text: "Km increases but Vmax remains unchanged", correct: true },
+                { text: "The inhibition cannot be overcome by increasing substrate concentration", correct: false },
+                { text: "Inhibitor binds at an allosteric site", correct: false },
+                { text: "Vmax decreases with constant Km", correct: false },
+                { text: "Inhibitor binds only to the enzyme–substrate complex", correct: false },
+            ]
+        },
+        {
+            question: "Aspirin acts as an enzyme inhibitor by which of the following mechanisms?",
+            answers: [
+                { text: "Irreversible covalent acetylation of cyclooxygenase", correct: true },
+                { text: "Competitive inhibition of cyclooxygenase", correct: false },
+                { text: "Non-competitive inhibition of cyclooxygenase", correct: false },
+                { text: "Allosteric inhibition of phospholipase A₂", correct: false },
+                { text: "Reversible inhibition of lipoxygenase", correct: false },
+            ]
+        },
+        {
+            question: "Methotrexate inhibits dihydrofolate reductase by competing with which of the following?",
+            answers: [
+                { text: "Dihydrofolate", correct: true },
+                { text: "Folic acid", correct: false },
+                { text: "NADPH", correct: false },
+                { text: "Tetrahydrofolate", correct: false },
+                { text: "Vitamin B₁₂", correct: false },
+            ]
+        },
+        {
+            question: "Organophosphate insecticides (e.g., parathion, malathion) cause toxicity by:",
+            answers: [
+                { text: "Irreversible phosphorylation of acetylcholinesterase", correct: true },
+                { text: "Competitive inhibition of acetylcholinesterase", correct: false },
+                { text: "Activation of acetylcholinesterase", correct: false },
+                { text: "Inhibition of choline acetyltransferase", correct: false },
+                { text: "Blocking nicotinic receptors", correct: false },
+            ]
+        },
+        {
+            question: "Suicidal inhibition of monoamine oxidase (MAO) by selegiline is useful in treatment of:",
+            answers: [
+                { text: "Parkinson’s disease", correct: true },
+                { text: "Depression", correct: false },
+                { text: "Schizophrenia", correct: false },
+                { text: "Alzheimer’s disease", correct: false },
+                { text: "Myasthenia gravis", correct: false },
+            ]
+        },
+        {
+            question: "Statins (e.g., atorvastatin, simvastatin) lower cholesterol by inhibiting which enzyme?",
+            answers: [
+                { text: "HMG-CoA reductase", correct: true },
+                { text: "HMG-CoA lyase", correct: false },
+                { text: "Acetyl-CoA carboxylase", correct: false },
+                { text: "Cholesterol esterase", correct: false },
+                { text: "Farnesyl transferase", correct: false },
+            ]
+        },
+        {
+            question: "The antidote for methanol or ethylene glycol poisoning is ethanol because it:",
+            answers: [
+                { text: "Competitively inhibits alcohol dehydrogenase", correct: true },
+                { text: "Inhibits cytochrome P450 enzymes", correct: false },
+                { text: "Irreversibly binds formaldehyde", correct: false },
+                { text: "Enhances aldehyde dehydrogenase activity", correct: false },
+                { text: "Converts methanol directly into formic acid", correct: false },
+            ]
+        },
+        {
+            question: "Oxidoreductases catalyze reactions involving:",
+            answers: [
+                { text: "Oxidation–reduction reactions", correct: true },
+                { text: "Hydrolysis of peptide bonds", correct: false },
+                { text: "Transfer of functional groups", correct: false },
+                { text: "Isomerization of substrates", correct: false },
+                { text: "Formation of carbon–carbon bonds", correct: false },
+            ]
+        },
+        {
+            question: "Lactate dehydrogenase (LDH) is classified under which enzyme group?",
+            answers: [
+                { text: "Oxidoreductases", correct: true },
+                { text: "Lyases", correct: false },
+                { text: "Transferases", correct: false },
+                { text: "Hydrolases", correct: false },
+                { text: "Ligases", correct: false },
+            ]
+        },
+        {
+            question: "The enzyme catalase, which decomposes hydrogen peroxide to water and oxygen, is an example of:",
+            answers: [
+                { text: "Oxidoreductase", correct: true },
+                { text: "Hydrolase", correct: false },
+                { text: "Isomerase", correct: false },
+                { text: "Transferase", correct: false },
+                { text: "Lyase", correct: false },
+            ]
+        },
+        {
+            question: "Hydrolases act by breaking bonds through the addition of:",
+            answers: [
+                { text: "Water molecule", correct: true },
+                { text: "Hydrogen ions", correct: false },
+                { text: "Hydroxyl ions", correct: false },
+                { text: "Oxygen molecule", correct: false },
+                { text: "Carbon dioxide molecule", correct: false },
+            ]
+        },
+        {
+            question: "In an enzyme-catalyzed reaction, increasing substrate concentration beyond saturation point results in:",
+            answers: [
+                { text: "No further increase in reaction velocity (Vmax reached)", correct: true },
+                { text: "Increase in velocity indefinitely", correct: false },
+                { text: "Linear increase in rate", correct: false },
+                { text: "Decrease in enzyme activity", correct: false },
+                { text: "Enzyme inhibition", correct: false },
+            ]
+        },
+        {
+            question: "Which of the following statements regarding oxidoreductases is correct?",
+            answers: [
+                { text: "They commonly require NAD⁺, NADP⁺, or FAD as coenzymes", correct: true },
+                { text: "They require ATP as a coenzyme", correct: false },
+                { text: "They function without any cofactors", correct: false },
+                { text: "They act only on carbohydrates", correct: false },
+                { text: "They cannot catalyze reversible reactions", correct: false },
+            ]
+        },
+        {
+            question: "Which of the following vitamins is essential for normal vision and epithelial cell integrity?",
+            answers: [
+                { text: "Vitamin A", correct: true },
+                { text: "Vitamin D", correct: false },
+                { text: "Vitamin E", correct: false },
+                { text: "Vitamin K", correct: false },
+                { text: "Vitamin C", correct: false },
+            ]
+        },
+        {
+            question: "The biologically active form of Vitamin D responsible for calcium absorption in the intestine is:",
+            answers: [
+                { text: "1,25-dihydroxycholecalciferol", correct: true },
+                { text: "25-hydroxycholecalciferol", correct: false },
+                { text: "7-dehydrocholesterol", correct: false },
+                { text: "Calcitonin", correct: false },
+                { text: "Cholecalciferol", correct: false },
+            ]
+        },
+        {
+            question: "Deficiency of which fat-soluble vitamin leads to prolonged prothrombin time (PT)?",
+            answers: [
+                { text: "Vitamin K", correct: true },
+                { text: "Vitamin A", correct: false },
+                { text: "Vitamin D", correct: false },
+                { text: "Vitamin E", correct: false },
+                { text: "Vitamin C", correct: false },
+            ]
+        },
+        {
+            question: "Which of the following acts as a major antioxidant in the body’s lipid membranes?",
+            answers: [
+                { text: "Vitamin E", correct: true },
+                { text: "Vitamin A", correct: false },
+                { text: "Vitamin D", correct: false },
+                { text: "Vitamin K", correct: false },
+                { text: "Vitamin C", correct: false },
+            ]
+        },
+        {
+            question: "Which of the following is a function of Vitamin A in vision?",
+            answers: [
+                { text: "Conversion of 11-cis-retinal to all-trans-retinal upon light exposure", correct: true },
+                { text: "Conversion of retinoic acid to retinal", correct: false },
+                { text: "Oxidation of carotene to xanthophyll", correct: false },
+                { text: "Conversion of retinol to retinoic acid", correct: false },
+                { text: "Formation of transducin", correct: false },
+            ]
+        },
+        {
+            question: "Which of the following vitamins acts as a hormone regulating gene transcription?",
+            answers: [
+                { text: "Vitamin A and D", correct: true },
+                { text: "Vitamin C and K", correct: false },
+                { text: "Vitamin D and E", correct: false },
+                { text: "Vitamin K and A", correct: false },
+                { text: "Vitamin D and B12", correct: false },
+            ]
+        },
+        {
+            question: "The earliest symptom of Vitamin A deficiency is:",
+            answers: [
+                { text: "Night blindness", correct: true },
+                { text: "Xerophthalmia", correct: false },
+                { text: "Bitot’s spots", correct: false },
+                { text: "Keratomalacia", correct: false },
+                { text: "Corneal ulceration", correct: false },
+            ]
+        },
+        {
+            question: "Which of the following statements about Vitamin E is correct?",
+            answers: [
+                { text: "It protects polyunsaturated fatty acids from oxidation", correct: true },
+                { text: "It participates in the coagulation cascade", correct: false },
+                { text: "It acts as a coenzyme in carboxylation", correct: false },
+                { text: "It regulates calcium absorption in the intestine", correct: false },
+                { text: "It promotes keratin synthesis", correct: false },
+            ]
+        },
+        {
+            question: "Deficiency of which vitamin causes megaloblastic anemia that is not corrected by folic acid?",
+            answers: [
+                { text: "Vitamin B12", correct: true },
+                { text: "Thiamine", correct: false },
+                { text: "Vitamin B6", correct: false },
+                { text: "Niacin", correct: false },
+                { text: "Riboflavin", correct: false },
+            ]
+        },
+        {
+            question: "Which vitamin is required for the conversion of homocysteine to methionine?",
+            answers: [
+                { text: "Vitamin B12", correct: true },
+                { text: "Thiamine", correct: false },
+                { text: "Vitamin B7", correct: false },
+                { text: "Niacin", correct: false },
+                { text: "Riboflavin", correct: false },
+            ]
+        },
+        {
+            question: "Deficiency of which vitamin leads to beriberi and Wernicke–Korsakoff syndrome?",
+            answers: [
+                { text: "Vitamin B1", correct: true },
+                { text: "Vitamin B2", correct: false },
+                { text: "Vitamin B6", correct: false },
+                { text: "Vitamin B12", correct: false },
+            ]
+        },
+        {
+            question: "Riboflavin functions as a component of which coenzyme?",
+            answers: [
+                { text: "FAD and FMN", correct: true },
+                { text: "NAD⁺ and NADP⁺", correct: false },
+                { text: "Coenzyme A", correct: false },
+                { text: "Pyridoxal phosphate", correct: false },
+                { text: "Biocytin", correct: false },
+            ]
+        },
+        {
+            question: "Which vitamin is required for hydroxylation of proline and lysine during collagen synthesis?",
+            answers: [
+                { text: "Vitamin C", correct: true },
+                { text: "Vitamin B2", correct: false },
+                { text: "Vitamin B3", correct: false },
+                { text: "Vitamin D", correct: false },
+                { text: "Vitamin K", correct: false },
+            ]
+        },
+        {
+            question: "Folic acid acts as a donor of which chemical group in biochemical reactions?",
+            answers: [
+                { text: "One-carbon unit (formyl/methylene)", correct: true },
+                { text: "Carboxyl group", correct: false },
+                { text: "Hydroxyl group", correct: false },
+                { text: "Methyl group", correct: false },
+                { text: "Sulfhydryl group", correct: false },
+            ]
+        },
+        {
+            question: "Deficiency of which vitamin causes glossitis, cheilosis, and angular stomatitis?",
+            answers: [
+                { text: "Vitamin B2", correct: true },
+                { text: "Vitamin B1", correct: false },
+                { text: "Vitamin B3", correct: false },
+                { text: "Vitamin B12", correct: false },
+                { text: "Vitamin B9", correct: false },
+            ]
+        },
+        {
+            question: "Niacin can be synthesized in the body from which amino acid?",
+            answers: [
+                { text: "Tryptophan", correct: true },
+                { text: "Tyrosine", correct: false },
+                { text: "Phenylalanine", correct: false },
+                { text: "Methionine", correct: false },
+                { text: "Cysteine", correct: false },
+            ]
+        },
+        {
+            question: "Which combination of vitamins is most directly involved in hematopoiesis (RBC formation)?",
+            answers: [
+                { text: "B9 & B12", correct: true },
+                { text: "B1 and B3", correct: false },
+                { text: "B6 and C", correct: false },
+                { text: "B2 and Biotin", correct: false },
+                { text: "D and K", correct: false },
+            ]
+        },
+        {
+            question: "A patient presents with macrocytic anemia and elevated methylmalonic acid levels. Which enzyme deficiency is most directly responsible for this biochemical finding?",
+            answers: [
+                { text: "Methylmalonyl-CoA mutase", correct: true },
+                { text: "Methionine synthase", correct: false },
+                { text: "Dihydrofolate reductase", correct: false },
+                { text: "Thymidylate synthase", correct: false },
+                { text: "Serine hydroxymethyltransferase", correct: false },
+            ]
+        },
+        {
+            question: "Which mineral deficiency is associated with Keshan disease (cardiomyopathy)?",
+            answers: [
+                { text: "Selenium", correct: true },
+                { text: "Zinc", correct: false },
+                { text: "Chromium", correct: false },
+                { text: "Iron", correct: false },
+                { text: "Copper", correct: false },
+            ]
+        },
+        {
+            question: "Wilson’s disease results from a defect in which of the following?",
+            answers: [
+                { text: "Copper transport", correct: true },
+                { text: "Iron absorption", correct: false },
+                { text: "Zinc metabolism", correct: false },
+                { text: "Manganese uptake", correct: false },
+                { text: "Selenium utilization", correct: false },
+            ]
+        },
+        {
+            question: "Hypocalcemia with normal phosphate levels is commonly due to:",
+            answers: [
+                { text: "Hypoparathyroidism", correct: true },
+                { text: "Chronic renal failure", correct: false },
+                { text: "Vitamin D deficiency", correct: false },
+                { text: "Malabsorption", correct: false },
+                { text: "Rickets", correct: false },
+            ]
+        },
+        {
+            question: "Which of the following minerals acts as a cofactor for insulin action and glucose tolerance?",
+            answers: [
+                { text: "Chromium", correct: true },
+                { text: "Iron", correct: false },
+                { text: "Zinc", correct: false },
+                { text: "Molybdenum", correct: false },
+                { text: "Selenium", correct: false },
+            ]
+        },
+        {
+            question: "Which of the following is an early sign of dehydration?",
+            answers: [
+                { text: "Thirst", correct: true },
+                { text: "Edema", correct: false },
+                { text: "Polyuria", correct: false },
+                { text: "Hypotension", correct: false },
+                { text: "Confusion", correct: false },
+            ]
+        },
+        {
+            question: "A patient with vomiting for 3 days presents with metabolic alkalosis. Which of the following is the most likely mechanism?",
+            answers: [
+                { text: "Loss of gastric HCl and volume contraction", correct: true },
+                { text: "Retention of hydrogen ions in distal tubule", correct: false },
+                { text: "Increased ammonium excretion by kidneys", correct: false },
+                { text: "Accumulation of lactic acid", correct: false },
+                { text: "Failure of respiratory compensation", correct: false },
+            ]
+        },
+        {
+            question: "The main mechanism of action of steroid hormones involves:",
+            answers: [
+                { text: "Binding to cytoplasmic or nuclear receptors and regulating gene transcription", correct: true },
+                { text: "Activation of cAMP", correct: false },
+                { text: "Stimulation of membrane-bound phospholipase C", correct: false },
+                { text: "Activation of G-protein coupled receptors", correct: false },
+                { text: "Generation of IP3 and DAG", correct: false },
+            ]
+        },
+        {
+            question: "Which of the following hormones acts via a receptor tyrosine kinase (RTK) mechanism?",
+            answers: [
+                { text: "Insulin", correct: true },
+                { text: "ACTH", correct: false },
+                { text: "Vasopressin", correct: false },
+                { text: "Glucagon", correct: false },
+                { text: "Epinephrine", correct: false },
+            ]
+        },
+        {
+            question: "Which intracellular signaling pathway is primarily activated by insulin in its target tissues?",
+            answers: [
+                { text: "Tyrosine kinase–mediated phosphorylation", correct: true },
+                { text: "cAMP-dependent protein kinase", correct: false },
+                { text: "cGMP-dependent protein kinase", correct: false },
+                { text: "IP3-DAG system", correct: false },
+                { text: "JAK-STAT pathway", correct: false },
+            ]
+        },
+        {
+            question: "A 42-year-old diabetic male is started on a new insulin analog. Within minutes, glucose uptake increases in skeletal muscle. Which of the following intracellular proteins is directly responsible for this effect?",
+            answers: [
+                { text: "GLUT4 vesicle fusion protein complex", correct: true },
+                { text: "Glucose transporter 2 (GLUT2)", correct: false },
+                { text: "IRS-2 transcription factor", correct: false },
+                { text: "Glucokinase in cytosol", correct: false },
+                { text: "AMP-activated protein kinase (AMPK)", correct: false },
+            ]
+        },
+        {
+            question: "The final product of carbohydrate digestion that is absorbed into the intestinal mucosa is:",
+            answers: [
+                { text: "Monosaccharides", correct: true },
+                { text: "Disaccharides", correct: false },
+                { text: "Oligosaccharides", correct: false },
+                { text: "Polysaccharides", correct: false },
+                { text: "Glycogen", correct: false },
+            ]
+        },
+        {
+            question: "Which of the following enzymes hydrolyzes starch into maltose and dextrins?",
+            answers: [
+                { text: "Salivary amylase", correct: true },
+                { text: "Maltase", correct: false },
+                { text: "Lactase", correct: false },
+                { text: "Sucrase", correct: false },
+                { text: "Isomaltase", correct: false },
+            ]
+        },
+        {
+            question: "Glucose absorption from the intestinal lumen into enterocytes occurs primarily through which of the following transporters?",
+            answers: [
+                { text: "SGLT1", correct: true },
+                { text: "GLUT1", correct: false },
+                { text: "GLUT2", correct: false },
+                { text: "GLUT5", correct: false },
+                { text: "GLUT4", correct: false },
+            ]
+        },
+        {
+            question: "Which of the following tests is used to detect reducing sugars in urine?",
+            answers: [
+                { text: "Benedict’s test", correct: true },
+                { text: "Seliwanoff’s test", correct: false },
+                { text: "Molisch’s test", correct: false },
+                { text: "Iodine test", correct: false },
+                { text: "Bial’s test", correct: false },
+            ]
+        },
+        {
+            question: "The enzyme that converts glucose-6-phosphate to glucose in the liver but not in muscle is:",
+            answers: [
+                { text: "Glucose-6-phosphatase", correct: true },
+                { text: "Hexokinase", correct: false },
+                { text: "Phosphorylase", correct: false },
+                { text: "Glucose oxidase", correct: false },
+                { text: "Glucokinase", correct: false },
+            ]
+        },
+        {
+            question: "A patient with lactase deficiency will have difficulty digesting which of the following foods?",
+            answers: [
+                { text: "Milk", correct: true },
+                { text: "Bread", correct: false },
+                { text: "Potato", correct: false },
+                { text: "Meat", correct: false },
+                { text: "Rice", correct: false },
+            ]
+        },
+        {
+            question: "Which of the following enzymes catalyzes the irreversible step in glycolysis?",
+            answers: [
+                { text: "Phosphofructokinase-1", correct: true },
+                { text: "Phosphoglycerate kinase", correct: false },
+                { text: "Enolase", correct: false },
+                { text: "Aldolase", correct: false },
+                { text: "Triose phosphate isomerase", correct: false },
+            ]
+        },
+        {
+            question: "The enzyme pyruvate dehydrogenase requires which of the following cofactors for its activity?",
+            answers: [
+                { text: "Thiamine pyrophosphate (Vitamin B1)", correct: true },
+                { text: "Pyridoxal phosphate (Vitamin B6)", correct: false },
+                { text: "Biotin", correct: false },
+                { text: "FADH2", correct: false },
+                { text: "NADPH", correct: false },
+            ]
+        },
+        {
+            question: "Which of the following reactions of the TCA cycle produces GTP (or ATP equivalent)?",
+            answers: [
+                { text: "Succinyl-CoA → Succinate", correct: true },
+                { text: "Citrate → Isocitrate", correct: false },
+                { text: "α-Ketoglutarate → Succinyl-CoA", correct: false },
+                { text: "Malate → Oxaloacetate", correct: false },
+                { text: "Isocitrate → α-Ketoglutarate", correct: false },
+            ]
+        },
+        {
+            question: "In the electron transport chain, which of the following complexes does not pump protons across the inner mitochondrial membrane?",
+            answers: [
+                { text: "Complex II", correct: true },
+                { text: "Complex I", correct: false },
+                { text: "Complex III", correct: false },
+                { text: "Complex IV", correct: false },
+                { text: "ATP synthase", correct: false },
+            ]
+        },
+        {
+            question: "Which of the following tissues can perform anaerobic glycolysis efficiently and generate lactate as an end product?",
+            answers: [
+                { text: "Red blood cells", correct: true },
+                { text: "Brain", correct: false },
+                { text: "Liver", correct: false },
+                { text: "Kidneys", correct: false },
+                { text: "Heart", correct: false },
+            ]
+        },
+        {
+            question: "Which of the following best describes the role of oxygen in oxidative phosphorylation?",
+            answers: [
+                { text: "Acts as the final electron acceptor in the ETC", correct: true },
+                { text: "Acts as an electron carrier", correct: false },
+                { text: "Converts ADP to ATP directly", correct: false },
+                { text: "Generates NAD⁺ from NADH in cytosol", correct: false },
+                { text: "Transfers electrons to Coenzyme Q", correct: false },
+            ]
+        },
+        {
+            question: "A 45-year-old woman is found unconscious after inhaling fumes from a house fire. Her venous blood is bright red, and oxygen therapy gives minimal improvement. Which complex of the electron transport chain is directly inhibited?",
+            answers: [
+                { text: "Complex IV (cytochrome oxidase)", correct: true },
+                { text: "Complex I (NADH dehydrogenase)", correct: false },
+                { text: "Complex II (succinate dehydrogenase)", correct: false },
+                { text: "Complex III (cytochrome bc₁)", correct: false },
+                { text: "Complex V (ATP synthase)", correct: false },
+            ]
+        },
+        {
+            question: "In severe hypoxia, ATP levels in cardiac muscle fall rapidly. Which of the following metabolic changes is most likely responsible for this decline?",
+            answers: [
+                { text: "Inhibition of the TCA cycle due to lack of NAD⁺ regeneration", correct: true },
+                { text: "Uncoupling of oxidative phosphorylation", correct: false },
+                { text: "Acceleration of β-oxidation", correct: false },
+                { text: "Increased gluconeogenesis", correct: false },
+            ]
+        },
+        {
+            question: "Which of the following mitochondrial disorders typically shows “ragged-red fibers” on muscle biopsy?",
+            answers: [
+                { text: "MERRF", correct: true },
+                { text: "Pompe disease", correct: false },
+                { text: "McArdle disease", correct: false },
+                { text: "Lesch–Nyhan syndrome", correct: false },
+                { text: "Von Gierke disease", correct: false },
+            ]
+        },
+        {
+            question: "Which of the following best explains why the brain and heart are severely affected in disorders of intracellular energy generation?",
+            answers: [
+                { text: "They are highly dependent on continuous ATP production", correct: true },
+                { text: "They have low blood supply", correct: false },
+                { text: "They store large amounts of glycogen", correct: false },
+                { text: "They can survive on anaerobic glycolysis", correct: false },
+                { text: "They can use ketone bodies exclusively", correct: false },
+            ]
+        },
+        {
+            question: "Which of the following statements correctly describes mitochondrial myopathies?",
+            answers: [
+                { text: "Involve defective oxidative phosphorylation", correct: true },
+                { text: "Involve lysosomal enzyme defects", correct: false },
+                { text: "Usually have low serum lactate levels", correct: false },
+                { text: "Are inherited only from the father", correct: false },
+                { text: "Affect only red blood cells", correct: false },
+            ]
+        },
+        {
+            question: "Inhibition of ATP synthase by oligomycin leads to which of the following outcomes?",
+            answers: [
+                { text: "Decreased electron transport and ATP production", correct: true },
+                { text: "Increased ATP formation", correct: false },
+                { text: "Increased proton flow through ATPase", correct: false },
+                { text: "Increased glucose oxidation", correct: false },
+                { text: "Stimulation of β-oxidation", correct: false },
+            ]
+        },
+        {
+            question: "Which organelle is mainly responsible for intracellular energy generation in the form of ATP?",
+            answers: [
+                { text: "Mitochondrion", correct: true },
+                { text: "Lysosome", correct: false },
+                { text: "Golgi apparatus", correct: false },
+                { text: "Endoplasmic reticulum", correct: false },
+                { text: "Peroxisome", correct: false },
+            ]
+        },
+        {
+            question: "Which of the following toxins inhibits ATP synthase directly by blocking proton flow through it?",
+            answers: [
+                { text: "Oligomycin", correct: true },
+                { text: "Cyanide", correct: false },
+                { text: "Rotenone", correct: false },
+                { text: "Carbon monoxide", correct: false },
+                { text: "Antimycin A", correct: false },
+            ]
+        },
+        {
+            question: "In mitochondrial disorders, ATP production is primarily reduced because of impaired function of which of the following cellular structures?",
+            answers: [
+                { text: "Inner mitochondrial membrane", correct: true },
+                { text: "Lysosomes", correct: false },
+                { text: "Rough endoplasmic reticulum", correct: false },
+                { text: "Peroxisomes", correct: false },
+                { text: "Cytosolic ribosomes", correct: false },
+            ]
+        },
+        {
+            question: "Which of the following vitamins is most critical for intracellular energy generation through the TCA cycle and oxidative phosphorylation?",
+            answers: [
+                { text: "Vitamin B1 (Thiamine)", correct: true },
+                { text: "Vitamin A", correct: false },
+                { text: "Vitamin C", correct: false },
+                { text: "Vitamin B6 (Pyridoxine)", correct: false },
+                { text: "Vitamin K", correct: false },
+            ]
+        },
+        {
+            question: "Which of the following statements is true about Leber’s Hereditary Optic Neuropathy (LHON)?",
+            answers: [
+                { text: "Results from mitochondrial gene defect affecting Complex I of ETC", correct: true },
+                { text: "Caused by nuclear DNA mutation affecting glycolysis", correct: false },
+                { text: "Inherited in an autosomal recessive pattern", correct: false },
+                { text: "Leads to hepatic failure and hypoglycemia", correct: false },
+                { text: "Treated effectively with thiamine supplementation", correct: false },
+            ]
+        },
+        {
+            question: "A 40-year-old man takes excessive doses of salicylates and develops fever with high oxygen consumption but low ATP levels. What is the biochemical basis of this finding?",
+            answers: [
+                { text: "Uncoupling of oxidative phosphorylation", correct: true },
+                { text: "Inhibition of Complex I", correct: false },
+                { text: "Inhibition of Complex III", correct: false },
+                { text: "Block in ATP synthase", correct: false },
+                { text: "Inhibition of adenine nucleotide translocase", correct: false },
+            ]
+        },
+        {
+            question: "A patient accidentally ingests cyanide. Cellular oxygen content is normal, but tissues cannot utilize it. Which step in energy generation is blocked?",
+            answers: [
+                { text: "Reduction of oxygen to water at Complex IV", correct: true },
+                { text: "Electron transfer from FADH₂ to coenzyme Q", correct: false },
+                { text: "Proton pumping at Complex III", correct: false },
+                { text: "ATP synthesis at Complex V", correct: false },
+                { text: "Transfer of electrons from NADH to Complex I", correct: false },
+            ]
+        },
+        {
+            question: "Which of the following hormones stimulates hepatic gluconeogenesis during fasting?",
+            answers: [
+                { text: "Glucagon", correct: true },
+                { text: "Insulin", correct: false },
+                { text: "Epinephrine", correct: false },
+                { text: "Thyroxine", correct: false },
+                { text: "Cortisol", correct: false },
+            ]
+        },
+        {
+            question: "The rate-limiting enzyme of glycogenolysis is:",
+            answers: [
+                { text: "Glycogen phosphorylase", correct: true },
+                { text: "Glycogen synthase", correct: false },
+                { text: "Phosphoglucomutase", correct: false },
+                { text: "Glucose-6-phosphatase", correct: false },
+                { text: "Debranching enzyme", correct: false },
+            ]
+        },
+        {
+            question: "A deficiency of glucose-6-phosphate dehydrogenase primarily impairs which metabolic pathway?",
+            answers: [
+                { text: "Hexose monophosphate (HMP) shunt", correct: true },
+                { text: "Glycolysis", correct: false },
+                { text: "Gluconeogenesis", correct: false },
+                { text: "Glycogenesis", correct: false },
+                { text: "Citric acid cycle", correct: false },
+            ]
+        },
+        {
+            question: "Which of the following conditions is characterized by excessive hepatic glycogen with defective degradation?",
+            answers: [
+                { text: "Cori’s disease", correct: true },
+                { text: "Von Gierke’s disease", correct: false },
+                { text: "Pompe’s disease", correct: false },
+                { text: "Andersen’s disease", correct: false },
+                { text: "McArdle’s disease", correct: false },
+            ]
+        },
+        {
+            question: "Which of the following enzymes is unique to gluconeogenesis?",
+            answers: [
+                { text: "Glucose-6-phosphatase", correct: true },
+                { text: "Hexokinase", correct: false },
+                { text: "Pyruvate kinase", correct: false },
+                { text: "Phosphofructokinase-1", correct: false },
+                { text: "Enolase", correct: false },
+            ]
+        },
+        {
+            question: "The main function of the HMP shunt in erythrocytes is to:",
+            answers: [
+                { text: "Generate NADPH to maintain reduced glutathione", correct: true },
+                { text: "Generate ATP", correct: false },
+                { text: "Generate NADPH for lipid synthesis", correct: false },
+                { text: "Produce ribose-5-phosphate for nucleotide synthesis", correct: false },
+                { text: "Provide intermediates for glycolysis", correct: false },
+            ]
+        },
+        {
+            question: "During prolonged fasting, which of the following enzymes remains active to maintain blood glucose levels through gluconeogenesis?",
+            answers: [
+                { text: "Fructose-1,6-bisphosphatase", correct: true },
+                { text: "Pyruvate kinase", correct: false },
+                { text: "Phosphofructokinase-1", correct: false },
+                { text: "Glucokinase", correct: false },
+                { text: "Pyruvate dehydrogenase", correct: false },
+            ]
+        },
+        {
+            question: "In liver, the reciprocal regulation of glycolysis and gluconeogenesis is primarily controlled by the concentration of which compound?",
+            answers: [
+                { text: "Fructose-2,6-bisphosphate", correct: true },
+                { text: "Citrate", correct: false },
+                { text: "Acetyl-CoA", correct: false },
+                { text: "Pyruvate", correct: false },
+                { text: "NADH", correct: false },
+            ]
+        },
+        {
+            question: "Which of the following tests is commonly used to diagnose diabetes mellitus?",
+            answers: [
+                { text: "Fasting blood glucose estimation", correct: true },
+                { text: "Benedict’s test", correct: false },
+                { text: "Seliwanoff’s test", correct: false },
+                { text: "Barfoed’s test", correct: false },
+                { text: "Molisch test", correct: false },
+            ]
+        },
+        {
+            question: "Which of the following metabolites is commonly tested for inborn errors of carbohydrate metabolism in newborn screening programs?",
+            answers: [
+                { text: "Galactose", correct: true },
+                { text: "Maltose", correct: false },
+                { text: "Mannose", correct: false },
+                { text: "Sorbitol", correct: false },
+                { text: "Sucrose", correct: false },
+            ]
+        },
+        {
+            question: "A patient suspected of diabetes insipidus shows normal glucose levels and negative urinary glucose test. Which test helps to confirm diabetes mellitus instead?",
+            answers: [
+                { text: "Glycated hemoglobin (HbA1c)", correct: true },
+                { text: "Urine Benedict’s test", correct: false },
+                { text: "Serum fructose level", correct: false },
+                { text: "Galactose tolerance test", correct: false },
+                { text: "Ketone body test", correct: false },
+            ]
+        },
+        {
+            question: "Which of the following carbohydrate metabolism disorders leads to postprandial hypoglycemia due to fructose intolerance?",
+            answers: [
+                { text: "Hereditary fructose intolerance", correct: true },
+                { text: "Essential fructosuria", correct: false },
+                { text: "Classic galactosemia", correct: false },
+                { text: "McArdle’s disease", correct: false },
+                { text: "Tarui disease", correct: false },
+            ]
+        },
+        {
+            question: "A 2-year-old child presents with hepatomegaly, muscle weakness, and cardiomyopathy. Which enzyme deficiency best explains these findings?",
+            answers: [
+                { text: "Lysosomal α-1,4-glucosidase", correct: true },
+                { text: "Debranching enzyme", correct: false },
+                { text: "Branching enzyme", correct: false },
+                { text: "Muscle phosphorylase", correct: false },
+                { text: "Glucose-6-phosphatase", correct: false },
+            ]
+        },
+        {
+            question: "In a patient with von Gierke’s disease (Type I glycogen storage disorder), which of the following abnormalities is most characteristically seen?",
+            answers: [
+                { text: "Hypoglycemia and lactic acidosis", correct: true },
+                { text: "Hyperglycemia and metabolic alkalosis", correct: false },
+                { text: "Ketosis and elevated blood urea", correct: false },
+                { text: "Hyperlipidemia and metabolic acidosis", correct: false },
+                { text: "Hyperammonemia with normal glucose levels", correct: false },
+            ]
+        },
+        {
+            question: "The first step in β-oxidation of fatty acids occurs in which cellular organelle?",
+            answers: [
+                { text: "Mitochondria", correct: true },
+                { text: "Cytosol", correct: false },
+                { text: "Rough endoplasmic reticulum", correct: false },
+                { text: "Peroxisomes", correct: false },
+                { text: "Nucleus", correct: false },
+            ]
+        },
+        {
+            question: "Transport of long-chain fatty acids into mitochondria for oxidation requires which compound?",
+            answers: [
+                { text: "Carnitine", correct: true },
+                { text: "Coenzyme A", correct: false },
+                { text: "Biotin", correct: false },
+                { text: "Pyridoxine", correct: false },
+                { text: "Acetyl-CoA", correct: false },
+            ]
+        },
+        {
+            question: "Which of the following cofactors is essential for the synthesis of fatty acids?",
+            answers: [
+                { text: "NADPH", correct: true },
+                { text: "NAD⁺", correct: false },
+                { text: "NADP⁺", correct: false },
+                { text: "FAD", correct: false },
+                { text: "Coenzyme Q", correct: false },
+            ]
+        },
+        {
+            question: "During β-oxidation of palmitic acid (C16), how many molecules of acetyl-CoA are formed?",
+            answers: [
+                { text: "8", correct: true },
+                { text: "7", correct: false },
+                { text: "5", correct: false },
+                { text: "6", correct: false },
+                { text: "2", correct: false },
+            ]
+        },
+        {
+            question: "Triglycerides are synthesized by esterification of fatty acyl-CoA with which of the following molecules?",
+            answers: [
+                { text: "Glycerol phosphate", correct: true },
+                { text: "Phosphatidic acid", correct: false },
+                { text: "Acetyl-CoA", correct: false },
+                { text: "Glycerol", correct: false },
+                { text: "Pyruvate", correct: false },
+            ]
+        },
+        {
+            question: "β-oxidation of a 16-carbon fatty acid yields how many ATP molecules (approximately)?",
+            answers: [
+                { text: "106", correct: true },
+                { text: "108", correct: false },
+                { text: "98", correct: false },
+                { text: "76", correct: false },
+                { text: "88", correct: false },
+            ]
+        },
+        {
+            question: "The precursor molecule for cholesterol synthesis is:",
+            answers: [
+                { text: "Acetyl-CoA", correct: true },
+                { text: "Pyruvate", correct: false },
+                { text: "Malonyl-CoA", correct: false },
+                { text: "Succinyl-CoA", correct: false },
+                { text: "Citrate", correct: false },
+            ]
+        },
+        {
+            question: "The immediate product formed by the action of HMG-CoA reductase is:",
+            answers: [
+                { text: "Mevalonate", correct: true },
+                { text: "Squalene", correct: false },
+                { text: "Lanosterol", correct: false },
+                { text: "Isopentenyl pyrophosphate", correct: false },
+                { text: "Farnesyl pyrophosphate", correct: false },
+            ]
+        },
+        {
+            question: "The major site of ketone body synthesis in the body is:",
+            answers: [
+                { text: "Liver mitochondria", correct: true },
+                { text: "Kidney cortex", correct: false },
+                { text: "Skeletal muscle", correct: false },
+                { text: "Adipose tissue", correct: false },
+                { text: "Cardiac muscle", correct: false },
+            ]
+        },
+        {
+            question: "The enzyme responsible for the conversion of HMG-CoA to acetoacetate in ketogenesis is:",
+            answers: [
+                { text: "HMG-CoA lyase", correct: true },
+                { text: "HMG-CoA reductase", correct: false },
+                { text: "HMG-CoA synthase", correct: false },
+                { text: "Acetoacetate decarboxylase", correct: false },
+                { text: "Thiophorase", correct: false },
+            ]
+        },
+        {
+            question: "Which apolipoprotein is essential for activation of lipoprotein lipase (LPL)?",
+            answers: [
+                { text: "Apo C-II", correct: true },
+                { text: "Apo A-I", correct: false },
+                { text: "Apo B-100", correct: false },
+                { text: "Apo E", correct: false },
+                { text: "Apo B-48", correct: false },
+            ]
+        },
+        {
+            question: "The main function of VLDL (Very-Low-Density Lipoprotein) is to:",
+            answers: [
+                { text: "Transport endogenous triglycerides from liver to tissues", correct: true },
+                { text: "Transport dietary triglycerides from intestine to tissues", correct: false },
+                { text: "Transport cholesterol from tissues to liver", correct: false },
+                { text: "Deliver cholesterol to peripheral tissues", correct: false },
+                { text: "Serve as cholesterol reservoir in plasma", correct: false },
+            ]
+        },
+        {
+            question: "Which of the following enzymes catalyzes the conversion of free cholesterol into cholesterol esters in HDL particles?",
+            answers: [
+                { text: "LCAT", correct: true },
+                { text: "ACAT", correct: false },
+                { text: "CETP", correct: false },
+                { text: "Lipoprotein lipase", correct: false },
+                { text: "HMG-CoA reductase", correct: false },
+            ]
+        },
+        {
+            question: "Apo B-100 is present in which of the following lipoproteins?",
+            answers: [
+                { text: "LDL and VLDL", correct: true },
+                { text: "HDL only", correct: false },
+                { text: "Chylomicrons only", correct: false },
+                { text: "HDL and IDL", correct: false },
+                { text: "Chylomicrons and VLDL", correct: false },
+            ]
+        },
+        {
+            question: "A patient with elevated total cholesterol and triglyceride levels has a creamy supernatant and turbid plasma after refrigeration. The likely Fredrickson type of hyperlipoproteinemia is:",
+            answers: [
+                { text: "Type V (mixed hyperlipidemia)", correct: true },
+                { text: "Type I (familial chylomicronemia)", correct: false },
+                { text: "Type IIa (familial hypercholesterolemia)", correct: false },
+                { text: "Type III (familial dysbetalipoproteinemia)", correct: false },
+                { text: "Type IV (familial hypertriglyceridemia)", correct: false },
+            ]
+        },
+        {
+            question: "Which of the following enzyme activities is increased by insulin and decreased during fasting, influencing lipoprotein metabolism?",
+            answers: [
+                { text: "Lipoprotein lipase", correct: true },
+                { text: "Hormone-sensitive lipase", correct: false },
+                { text: "LCAT", correct: false },
+                { text: "CETP", correct: false },
+                { text: "HMG-CoA synthase", correct: false },
+            ]
+        },
+        {
+            question: "Which disorder of lipid metabolism leads to accumulation of ceramide trihexoside in tissues?",
+            answers: [
+                { text: "Fabry disease", correct: true },
+                { text: "Gaucher disease", correct: false },
+                { text: "Krabbe disease", correct: false },
+                { text: "Tay–Sachs disease", correct: false },
+                { text: "Metachromatic leukodystrophy", correct: false },
+            ]
+        },
+        {
+            question: "The storage material that accumulates in Niemann–Pick disease is:",
+            answers: [
+                { text: "Sphingomyelin", correct: true },
+                { text: "Glucocerebroside", correct: false },
+                { text: "GM₂ ganglioside", correct: false },
+                { text: "Ceramide trihexoside", correct: false },
+                { text: "Sulfatide", correct: false },
+            ]
+        },
+        {
+            question: "In Refsum disease, the biochemical defect involves accumulation of phytanic acid due to impaired oxidation of:",
+            answers: [
+                { text: "Branched-chain fatty acids", correct: true },
+                { text: "Long-chain polyunsaturated fatty acids", correct: false },
+                { text: "Medium-chain fatty acids", correct: false },
+                { text: "Odd-chain fatty acids", correct: false },
+                { text: "Short-chain fatty acids", correct: false },
+            ]
+        },
+        {
+            question: "Which of the following conditions is associated with defective peroxisomal oxidation of very-long-chain fatty acids (VLCFAs)?",
+            answers: [
+                { text: "Zellweger syndrome", correct: true },
+                { text: "Tay–Sachs disease", correct: false },
+                { text: "Gaucher disease", correct: false },
+                { text: "Fabry disease", correct: false },
+                { text: "Krabbe disease", correct: false },
+            ]
+        },
+        {
+            question: "Which of the following lipid disorders shows accumulation of GM₂ ganglioside due to hexosaminidase A deficiency?",
+            answers: [
+                { text: "Tay–Sachs disease", correct: true },
+                { text: "Niemann–Pick disease", correct: false },
+                { text: "Krabbe disease", correct: false },
+                { text: "Fabry disease", correct: false },
+                { text: "Gaucher disease", correct: false },
+            ]
+        },
+        {
+            question: "A deficiency of arylsulfatase A leads to accumulation of sulfatides in neural tissue, producing progressive demyelination. Identify the disorder:",
+            answers: [
+                { text: "Metachromatic leukodystrophy", correct: true },
+                { text: "Tay–Sachs disease", correct: false },
+                { text: "Gaucher disease", correct: false },
+                { text: "Niemann–Pick disease", correct: false },
+                { text: "Krabbe disease", correct: false },
+            ]
+        },
+        {
+            question: "Which enzyme deficiency causes accumulation of galactocerebroside and psychosine leading to demyelination and peripheral neuropathy?",
+            answers: [
+                { text: "Galactocerebrosidase", correct: true },
+                { text: "Hexosaminidase A", correct: false },
+                { text: "Arylsulfatase A", correct: false },
+                { text: "β-galactosidase", correct: false },
+                { text: "Sphingomyelinase", correct: false },
+            ]
+        },
+        {
+            question: "Which of the following lipid storage diseases is associated with deficiency of α-galactosidase A and accumulation of ceramide trihexoside?",
+            answers: [
+                { text: "Fabry disease", correct: true },
+                { text: "Gaucher disease", correct: false },
+                { text: "Tay–Sachs disease", correct: false },
+                { text: "Metachromatic leukodystrophy", correct: false },
+                { text: "Niemann–Pick disease", correct: false },
+            ]
+        },
+        {
+            question: "Which lipoprotein fraction is usually measured to assess “bad cholesterol”?",
+            answers: [
+                { text: "LDL", correct: true },
+                { text: "Chylomicrons", correct: false },
+                { text: "VLDL", correct: false },
+                { text: "HDL", correct: false },
+                { text: "IDL", correct: false },
+            ]
+        },
+        {
+            question: "Which lipoprotein fraction is considered the “good cholesterol” and protects against atherosclerosis?",
+            answers: [
+                { text: "HDL", correct: true },
+                { text: "Chylomicrons", correct: false },
+                { text: "VLDL", correct: false },
+                { text: "LDL", correct: false },
+                { text: "IDL", correct: false },
+            ]
+        },
+        {
+            question: "Which formula is most commonly used to calculate LDL cholesterol in routine laboratory reports?",
+            answers: [
+                { text: "Friedewald formula", correct: true },
+                { text: "Fick’s equation", correct: false },
+                { text: "Henderson–Hasselbalch equation", correct: false },
+                { text: "Lineweaver–Burk formula", correct: false },
+                { text: "Svedberg equation", correct: false },
+            ]
+        },
+        {
+            question: "In electrophoresis of lipoproteins, which fraction migrates fastest toward the anode?",
+            answers: [
+                { text: "HDL (α)", correct: true },
+                { text: "Chylomicrons", correct: false },
+                { text: "VLDL (pre-β)", correct: false },
+                { text: "LDL (β)", correct: false },
+                { text: "IDL (slow β)", correct: false },
+            ]
+        },
+        {
+            question: "Trypsin is secreted by the pancreas as which inactive precursor (zymogen)?",
+            answers: [
+                { text: "Trypsinogen", correct: true },
+                { text: "Pepsinogen", correct: false },
+                { text: "Chymotrypsinogen", correct: false },
+                { text: "Procarboxytrypsinogen", correct: false },
+                { text: "Proelastase", correct: false },
+            ]
+        },
+        {
+            question: "The enzyme responsible for activating pancreatic proteolytic enzymes in the intestine is:",
+            answers: [
+                { text: "Enteropeptidase (Enterokinase)", correct: true },
+                { text: "Pepsin", correct: false },
+                { text: "Trypsin", correct: false },
+                { text: "Aminopeptidase", correct: false },
+                { text: "Carboxypeptidase", correct: false },
+            ]
+        },
+        {
+            question: "Which of the following enzymes hydrolyzes peptide bonds on the carboxyl terminal of proteins?",
+            answers: [
+                { text: "Carboxypeptidase", correct: true },
+                { text: "Pepsin", correct: false },
+                { text: "Trypsin", correct: false },
+                { text: "Aminopeptidase", correct: false },
+                { text: "Carboxypeptidase", correct: false },
+            ]
+        },
+        {
+            question: "Which of the following amino acids stimulates gastrin secretion, thereby increasing gastric acid and pepsin release?",
+            answers: [
+                { text: "Phenylalanine", correct: true },
+                { text: "Alanine", correct: false },
+                { text: "Glycine", correct: false },
+                { text: "Serine", correct: false },
+                { text: "Histidine", correct: false },
+            ]
+        },
+        {
+            question: "Absorption of amino acids from the intestinal lumen occurs mainly by:",
+            answers: [
+                { text: "Active transport with Na⁺ co-transport", correct: true },
+                { text: "Simple diffusion", correct: false },
+                { text: "Facilitated diffusion", correct: false },
+                { text: "Endocytosis", correct: false },
+                { text: "Osmosis", correct: false },
+            ]
+        },
+        {
+            question: "In cystinuria, defective transport of which of the following amino acids occurs in the intestine and renal tubules?",
+            answers: [
+                { text: "Cystine, ornithine, lysine, arginine", correct: true },
+                { text: "Glycine, alanine, serine", correct: false },
+                { text: "Methionine, cysteine, lysine", correct: false },
+                { text: "Glutamate, aspartate", correct: false },
+                { text: "Leucine, isoleucine, valine", correct: false },
+            ]
+        },
+        {
+            question: "Which of the following is true regarding protein digestion in the small intestine?",
+            answers: [
+                { text: "Trypsin activates other proteolytic enzymes", correct: true },
+                { text: "Pancreatic enzymes act at acidic pH", correct: false },
+                { text: "Enteropeptidase activates pepsinogen", correct: false },
+                { text: "Aminopeptidase works in the stomach", correct: false },
+                { text: "Chymotrypsin acts as an exopeptidase", correct: false },
+            ]
+        },
+        {
+            question: "A patient with chronic pancreatitis presents with steatorrhea and loss of muscle mass. Which of the following enzymes is most directly deficient, impairing protein digestion?",
+            answers: [
+                { text: "Trypsin", correct: true },
+                { text: "Pepsin", correct: false },
+                { text: "Enteropeptidase", correct: false },
+                { text: "Carboxypeptidase", correct: false },
+                { text: "Carboxypeptidase", correct: false },
+            ]
+        },
+        {
+            question: "Which of the following statements regarding amino acid absorption is FALSE?",
+            answers: [
+                { text: "Amino acid absorption is energy-independent", correct: true },
+                { text: "Sodium-dependent cotransport is used for most amino acids", correct: false },
+                { text: "Dipeptides use H⁺-dependent transporters", correct: false },
+                { text: "Different amino acids share common transport systems", correct: false },
+                { text: "Amino acid transport defects can cause aminoaciduria", correct: false },
+            ]
+        },
+        {
+            question: "Which of the following enzymes is responsible for breaking peptide bonds from the N-terminal end of polypeptides in the intestinal brush border?",
+            answers: [
+                { text: "Aminopeptidase", correct: true },
+                { text: "Carboxypeptidase", correct: false },
+                { text: "Dipeptidase", correct: false },
+                { text: "Trypsin", correct: false },
+                { text: "Pepsin", correct: false },
+            ]
+        },
+        {
+            question: "The major end product of nitrogen metabolism in humans is:",
+            answers: [
+                { text: "Urea", correct: true },
+                { text: "Ammonia", correct: false },
+                { text: "Uric acid", correct: false },
+                { text: "Creatinine", correct: false },
+                { text: "Glutamine", correct: false },
+            ]
+        },
+        {
+            question: "The first step in amino acid catabolism is usually:",
+            answers: [
+                { text: "Transamination", correct: true },
+                { text: "Deamination", correct: false },
+                { text: "Decarboxylation", correct: false },
+                { text: "Urea formation", correct: false },
+                { text: "Oxidation", correct: false },
+            ]
+        },
+        {
+            question: "In the urea cycle, which of the following reactions occurs in the mitochondria?",
+            answers: [
+                { text: "Conversion of ornithine to citrulline", correct: true },
+                { text: "Conversion of citrulline to argininosuccinate", correct: false },
+                { text: "Conversion of argininosuccinate to arginine", correct: false },
+                { text: "Conversion of arginine to urea", correct: false },
+                { text: "Conversion of fumarate to malate", correct: false },
+            ]
+        },
+        {
+            question: "Carbamoyl phosphate synthetase I (CPS-I), a key enzyme of the urea cycle, requires which activator?",
+            answers: [
+                { text: "N-acetylglutamate", correct: true },
+                { text: "ATP", correct: false },
+                { text: "FAD", correct: false },
+                { text: "NADPH", correct: false },
+                { text: "Biotin", correct: false },
+            ]
+        },
+        {
+            question: "In which organ does the complete urea cycle take place?",
+            answers: [
+                { text: "Liver", correct: true },
+                { text: "Kidney", correct: false },
+                { text: "Muscle", correct: false },
+                { text: "Intestine", correct: false },
+                { text: "Brain", correct: false },
+            ]
+        },
+        {
+            question: "In the urea cycle, deficiency of ornithine transcarbamoylase (OTC) leads to increased urinary excretion of:",
+            answers: [
+                { text: "Orotic acid", correct: true },
+                { text: "Uric acid", correct: false },
+                { text: "Homocysteine", correct: false },
+                { text: "Citrulline", correct: false },
+                { text: "Argininosuccinate", correct: false },
+            ]
+        },
+        {
+            question: "Hyperammonemia type I results from deficiency of which enzyme?",
+            answers: [
+                { text: "Carbamoyl phosphate synthetase I", correct: true },
+                { text: "Argininosuccinate lyase", correct: false },
+                { text: "Ornithine transcarbamoylase", correct: false },
+                { text: "Arginase", correct: false },
+                { text: "Glutamine synthetase", correct: false },
+            ]
+        },
+        {
+            question: "In a patient with liver failure, plasma ammonia levels are high. Which of the following amino acids is most elevated in blood due to increased ammonia detoxification in peripheral tissues?",
+            answers: [
+                { text: "Glutamine", correct: true },
+                { text: "Alanine", correct: false },
+                { text: "Aspartate", correct: false },
+                { text: "Glycine", correct: false },
+                { text: "Serine", correct: false },
+            ]
+        },
+        {
+            question: "During fasting, the major form of nitrogen transported from muscle to liver is:",
+            answers: [
+                { text: "Alanine", correct: true },
+                { text: "Glutamine", correct: false },
+                { text: "Urea", correct: false },
+                { text: "Aspartate", correct: false },
+                { text: "Arginine", correct: false },
+            ]
+        },
+        {
+            question: "In which of the following situations would the activity of glutamate dehydrogenase (GDH) be increased?",
+            answers: [
+                { text: "Low energy (high ADP and GDP levels)", correct: true },
+                { text: "High ATP and GTP levels", correct: false },
+                { text: "High NADH concentration", correct: false },
+                { text: "Elevated insulin levels", correct: false },
+                { text: "During fatty acid synthesis", correct: false },
+            ]
+        },
+        {
+            question: "In lead (Pb²⁺) poisoning, which two enzymes of heme biosynthesis are inhibited?",
+            answers: [
+                { text: "ALA dehydratase and Ferrochelatase", correct: true },
+                { text: "ALA synthase and ALA dehydratase", correct: false },
+                { text: "Porphobilinogen deaminase and Uroporphyrinogen decarboxylase", correct: false },
+                { text: "Coproporphyrinogen oxidase and Ferrochelatase", correct: false },
+                { text: "ALA synthase and Ferrochelatase", correct: false },
+            ]
+        },
+        {
+            question: "The enzyme responsible for the conversion of porphobilinogen to hydroxymethylbilane is:",
+            answers: [
+                { text: "Porphobilinogen deaminase", correct: true },
+                { text: "ALA synthase", correct: false },
+                { text: "ALA dehydratase", correct: false },
+                { text: "Uroporphyrinogen decarboxylase", correct: false },
+                { text: "Coproporphyrinogen oxidase", correct: false },
+            ]
+        },
+        {
+            question: "In the liver, conjugation of bilirubin occurs with:",
+            answers: [
+                { text: "Glucuronic acid", correct: true },
+                { text: "Glucose", correct: false },
+                { text: "Sulfate", correct: false },
+                { text: "Glycine", correct: false },
+                { text: "AcetylCoA", correct: false },
+            ]
+        },
+        {
+            question: "Unconjugated bilirubin is transported in plasma bound to:",
+            answers: [
+                { text: "Albumin", correct: true },
+                { text: "Ceruloplasmin", correct: false },
+                { text: "Globulin", correct: false },
+                { text: "Haptoglobin", correct: false },
+                { text: "Transferin", correct: false },
+            ]
+        },
+        {
+            question: "In obstructive (post-hepatic) jaundice, which of the following patterns is seen?",
+            answers: [
+                { text: "Increased conjugated bilirubin, clay-colored stools, dark urine", correct: true },
+                { text: "Increased unconjugated bilirubin only", correct: false },
+                { text: "Increased unconjugated bilirubin with normal urine color", correct: false },
+                { text: "Decreased conjugated bilirubin", correct: false },
+                { text: "Increased urobilinogen in urine", correct: false },
+            ]
+        },
+        {
+            question: "In hemolytic (pre-hepatic) jaundice, which laboratory findings are typical?",
+            answers: [
+                { text: "Increased unconjugated bilirubin, dark stools, normal urine color", correct: true },
+                { text: "Increased conjugated bilirubin", correct: false },
+                { text: "Decreased urobilinogen", correct: false },
+                { text: "Increased alkaline phosphatase", correct: false },
+                { text: "Absence of bilirubin in stool", correct: false },
+            ]
+        },
+        {
+            question: "The purine ring is built primarily on which precursor molecule?",
+            answers: [
+                { text: "Ribose-5-phosphate", correct: true },
+                { text: "Glutamine", correct: false },
+                { text: "Glycine", correct: false },
+                { text: "Succinyl-CoA", correct: false },
+                { text: "Aspartate", correct: false },
+            ]
+        },
+        {
+            question: "In purine catabolism, hypoxanthine is converted to xanthine and uric acid by which enzyme?",
+            answers: [
+                { text: "Xanthine oxidase", correct: true },
+                { text: "Adenine deaminase", correct: false },
+                { text: "Adenylosuccinate lyase", correct: false },
+                { text: "Guanine deaminase", correct: false },
+                { text: "HGPRT", correct: false },
+            ]
+        },
+        {
+            question: "The p53 gene acts primarily by regulating which cellular process?",
+            answers: [
+                { text: "Apoptosis and cell cycle arrest", correct: true },
+                { text: "DNA methylation", correct: false },
+                { text: "RNA transcription", correct: false },
+                { text: "Angiogenesis", correct: false },
+                { text: "Glycolysis", correct: false },
+            ]
+        },
+        {
+            question: "The oncogene c-myc is most strongly associated with which malignancy?",
+            answers: [
+                { text: "Burkitt lymphoma", correct: true },
+                { text: "Chronic myeloid leukemia", correct: false },
+                { text: "Retinoblastoma", correct: false },
+                { text: "Neuroblastoma", correct: false },
+                { text: "Small cell carcinoma of lung", correct: false },
+            ]
+        },
+        {
+            question: "The enzyme primarily responsible for oxidation of xenobiotics in Phase I reactions is:",
+            answers: [
+                { text: "Cytochrome P450", correct: true },
+                { text: "Monoamine oxidase", correct: false },
+                { text: "Catalase", correct: false },
+                { text: "Glutathione peroxidase", correct: false },
+                { text: "Alcohol dehydrogenase", correct: false },
+            ]
+        },
+        {
+            question: "Phase II biotransformation reactions mainly involve:",
+            answers: [
+                { text: "Conjugation", correct: true },
+                { text: "Oxidation", correct: false },
+                { text: "Reduction", correct: false },
+                { text: "Hydrolysis", correct: false },
+                { text: "Cyclization", correct: false },
+            ]
+        },
+        {
+            question: "Malondialdehyde (MDA) levels in serum are commonly used as a marker of:",
+            answers: [
+                { text: "Lipid peroxidation", correct: true },
+                { text: "Protein glycation", correct: false },
+                { text: "DNA methylation", correct: false },
+                { text: "Cholesterol oxidation", correct: false },
+                { text: "Cell apoptosis", correct: false },
+            ]
+        },
+        {
+            question: "The reactive oxygen species formed during the respiratory burst in neutrophils is:",
+            answers: [
+                { text: "Superoxide anion", correct: true },
+                { text: "Singlet oxygen", correct: false },
+                { text: "Hydroxyl radical", correct: false },
+                { text: "Hydrogen peroxide", correct: false },
+                { text: "Peroxynitrite", correct: false },
+            ]
+        },
+        {
+            question: "Which of the following is a Phase II conjugation reaction involved in detoxification of xenobiotics?",
+            answers: [
+                { text: "Sulfation", correct: true },
+                { text: "Hydroxylation", correct: false },
+                { text: "Oxidation", correct: false },
+                { text: "Reduction", correct: false },
+                { text: "Deamination", correct: false },
+            ]
+        },
+        {
+            question: "The enzyme NADPH–cytochrome P450 reductase participates in which process?",
+            answers: [
+                { text: "Electron transfer from NADPH to cytochrome P450 for xenobiotic oxidation", correct: true },
+                { text: "Transfer of electrons from FADH₂ to O₂ in mitochondria", correct: false },
+                { text: "Regeneration of reduced glutathione", correct: false },
+                { text: "Conversion of superoxide to hydrogen peroxide", correct: false },
+                { text: "Formation of nitric oxide from arginine", correct: false },
+            ]
+        },
+        {
+            question: "The major role of osteoblasts in bone metabolism is:",
+            answers: [
+                { text: "Bone formation and mineralization", correct: true },
+                { text: "Bone resorption", correct: false },
+                { text: "Collagen degradation", correct: false },
+                { text: "Secretion of parathyroid hormone", correct: false },
+                { text: "Inhibition of RANKL", correct: false },
+            ]
+        },
+        {
+            question: "Which enzyme serves as a biochemical marker of osteoblastic activity?",
+            answers: [
+                { text: "Alkaline phosphatase (ALP)", correct: true },
+                { text: "Acid phosphatase", correct: false },
+                { text: "Tartrate-resistant acid phosphatase (TRAP)", correct: false },
+                { text: "Pyruvate kinase", correct: false },
+                { text: "Creatine kinase", correct: false },
+            ]
+        },
+        {
+            question: "Which hormone increases both bone resorption and formation during bone remodeling?",
+            answers: [
+                { text: "Parathyroid hormone (PTH)", correct: true },
+                { text: "Calcitonin", correct: false },
+                { text: "Cortisol", correct: false },
+                { text: "Thyroxine", correct: false },
+                { text: "Insulin", correct: false },
+            ]
+        },
+        {
+            question: "Vitamin D promotes bone mineralization primarily by:",
+            answers: [
+                { text: "Increasing intestinal absorption of calcium and phosphate", correct: true },
+                { text: "Increasing phosphate excretion", correct: false },
+                { text: "Decreasing calcium absorption from the gut", correct: false },
+                { text: "Inhibiting osteoblastic activity", correct: false },
+                { text: "Suppressing 1α-hydroxylase activity", correct: false },
+            ]
+        },
+        {
+            question: "In rickets and osteomalacia, the key biochemical abnormality is:",
+            answers: [
+                { text: "Defective mineralization with elevated ALP", correct: true },
+                { text: "Increased calcium and phosphate", correct: false },
+                { text: "Decreased alkaline phosphatase", correct: false },
+                { text: "Increased PTH and low ALP", correct: false },
+                { text: "High serum calcium with normal phosphate", correct: false },
+            ]
+        },
+        {
+            question: "Which form of vitamin D is synthesized in the kidney?",
+            answers: [
+                { text: "1,25-dihydroxycholecalciferol (calcitriol)", correct: true },
+                { text: "7-dehydrocholesterol", correct: false },
+                { text: "Cholecalciferol (Vitamin D₃)", correct: false },
+                { text: "25-hydroxycholecalciferol", correct: false },
+                { text: "Ergocalciferol", correct: false },
+            ]
+        },
+        {
+            question: "Which enzyme is elevated predominantly in cholestatic (obstructive) liver diseases?",
+            answers: [
+                { text: "Alkaline phosphatase (ALP)", correct: true },
+                { text: "ALT", correct: false },
+                { text: "AST", correct: false },
+                { text: "LDH", correct: false },
+                { text: "Creatine kinase", correct: false },
+            ]
+        },
+        {
+            question: "In alcoholic liver disease, which of the following enzyme patterns is typical?",
+            answers: [
+                { text: "AST > ALT, ratio > 2", correct: true },
+                { text: "ALT > AST, ratio < 1", correct: false },
+                { text: "AST = ALT, ratio = 1", correct: false },
+                { text: "ALP > AST, ratio > 3", correct: false },
+                { text: "ALT and AST both low", correct: false },
+            ]
+        },
+        {
+            question: "The conjugation of bilirubin in hepatocytes requires:",
+            answers: [
+                { text: "UDP-glucuronic acid and glucuronyl transferase", correct: true },
+                { text: "NADPH", correct: false },
+                { text: "Vitamin K", correct: false },
+                { text: "Glutathione", correct: false },
+                { text: "Pyridoxal phosphate", correct: false },
+            ]
+        },
+        {
+            question: "Which of the following statements about albumin is true?",
+            answers: [
+                { text: "It is a marker of chronic liver synthetic function", correct: true },
+                { text: "It is a marker of acute hepatocellular injury", correct: false },
+                { text: "It is synthesized in bone marrow", correct: false },
+                { text: "It is excreted by hepatocytes", correct: false },
+                { text: "It rises in cirrhosis", correct: false },
+            ]
+        },
+        {
+            question: "Which test best reflects liver’s ability to detoxify and conjugate substances?",
+            answers: [
+                { text: "Serum bilirubin", correct: true },
+                { text: "Serum ALP", correct: false },
+                { text: "Serum albumin", correct: false },
+                { text: "AST/ALT ratio", correct: false },
+                { text: "Prothrombin time", correct: false },
+            ]
+        },
+        {
+            question: "A 25-year-old man with viral hepatitis has dark urine and elevated total bilirubin (mainly conjugated), ALT = 650 U/L, AST = 400 U/L, ALP = normal. Which type of jaundice is this?",
+            answers: [
+                { text: "Hepatocellular", correct: true },
+                { text: "Pre-hepatic", correct: false },
+                { text: "Obstructive", correct: false },
+                { text: "Mixed", correct: false },
+                { text: "Hemolytic", correct: false },
+            ]
+        },
+        {
+            question: "Iodination of tyrosine residues within thyroglobulin occurs in which cellular site?",
+            answers: [
+                { text: "Colloid lumen of thyroid follicle", correct: true },
+                { text: "Mitochondria", correct: false },
+                { text: "Nucleus", correct: false },
+                { text: "Rough endoplasmic reticulum", correct: false },
+                { text: "Golgi apparatus", correct: false },
+            ]
+        },
+        {
+            question: "he coupling of iodotyrosine residues in thyroglobulin forms thyroid hormones. Which of the following combinations is correct?",
+            answers: [
+                { text: "MIT + DIT → T3", correct: true },
+                { text: "MIT + MIT → T3", correct: false },
+                { text: "DIT + MIT → T4", correct: false },
+                { text: "DIT + DIT → T3", correct: false },
+                { text: "MIT + DIT → Reverse T3", correct: false },
+            ]
+        },
+        ];
+
+        // Quiz state
+        let currentQuestionIndex = 0;
+        let userAnswers = [];
+        let isExamMode = false;
+        let isDarkMode = false;
+        let isAnswerMode = false;
+        let isQuestionShuffleMode = false; // NEW: Question shuffle mode for non-exam
+        let isQuestionShuffleEnabled = false; // NEW: Question shuffle for exam mode
+        let timerInterval = null;
+        let timerActive = false;
+        let timerExpired = false;
+        let totalQuestions = questions.length;
+        let selectedQuestionCount = questions.length;
+        let examGridExpanded = true;
+        let originalQuestionOrder = []; // NEW: Store original question order
+        let shuffledQuestionOrder = []; // NEW: Store shuffled question order
+        let currentQuestionOrder = []; // NEW: Current active question order
+
+        // NEW: Shuffle array function
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        // NEW: Shuffle options for a question
+        function shuffleQuestionOptions(question) {
+            const shuffledAnswers = shuffleArray(question.answers);
+            return {
+                ...question,
+                answers: shuffledAnswers
+            };
+        }
+
+        // Initialize quiz
+        function initializeQuiz() {
+            // Initialize question orders
+            originalQuestionOrder = Array.from({length: questions.length}, (_, i) => i);
+            shuffledQuestionOrder = shuffleArray(originalQuestionOrder);
+            currentQuestionOrder = [...originalQuestionOrder];
+            
+            userAnswers = new Array(questions.length).fill(null);
+            loadQuestion();
+            createQuestionGrid();
+            createMobileQuestionGrid();
+            createExamQuestionGrid();
+            updateNavigationButtons();
+        }
+
+        // Load current question with option shuffling
+        function loadQuestion() {
+            const questionIndex = currentQuestionOrder[currentQuestionIndex];
+            const originalQuestion = questions[questionIndex];
+            
+            // NEW: Always shuffle options when loading a question
+            const question = shuffleQuestionOptions(originalQuestion);
+            
+            document.getElementById('questionNumber').textContent = `Question ${currentQuestionIndex + 1}`;
+            document.getElementById('questionCounter').textContent = `${currentQuestionIndex + 1} / ${selectedQuestionCount}`;
+            document.getElementById('questionText').textContent = question.question;
+
+            const answersContainer = document.getElementById('answersContainer');
+            answersContainer.innerHTML = '';
+
+            question.answers.forEach((answer, index) => {
+                const answerDiv = document.createElement('div');
+                answerDiv.className = 'answer-option';
+                answerDiv.onclick = () => selectAnswer(index, answer.correct);
+
+                const optionLabel = document.createElement('div');
+                optionLabel.className = 'option-label';
+                optionLabel.textContent = String.fromCharCode(65 + index); // A, B, C, D
+
+                const optionText = document.createElement('div');
+                optionText.className = 'option-text';
+                optionText.textContent = answer.text;
+
+                answerDiv.appendChild(optionLabel);
+                answerDiv.appendChild(optionText);
+                answersContainer.appendChild(answerDiv);
+
+                // Restore previous selection
+                if (userAnswers[questionIndex] !== null && userAnswers[questionIndex].selectedIndex === index) {
+                    answerDiv.classList.add('selected');
+                }
+
+                // Apply answer mode styling if active and not in exam mode
+                if (isAnswerMode && !isExamMode) {
+                    if (answer.correct) {
+                        answerDiv.classList.add('correct-answer-mode');
+                    } else {
+                        answerDiv.classList.add('other-answer-mode');
+                    }
+                }
+
+                // Apply timer expired styling
+                if (timerExpired) {
+                    answerDiv.classList.add('timer-expired');
+                }
+            });
+
+            updateQuestionGrid();
+            updateMobileQuestionGrid();
+            updateExamQuestionGrid();
+        }
+
+        // Select answer with correct answer tracking
+        function selectAnswer(answerIndex, isCorrect) {
+            if (timerExpired) return;
+
+            const questionIndex = currentQuestionOrder[currentQuestionIndex];
+            const answerOptions = document.querySelectorAll('.answer-option');
+            
+            // In exam mode, ensure only one option can be selected (radio button behavior)
+            if (isExamMode) {
+                answerOptions.forEach(option => option.classList.remove('selected'));
+            }
+
+            // Store the answer with correctness info
+            userAnswers[questionIndex] = {
+                selectedIndex: answerIndex,
+                isCorrect: isCorrect
+            };
+
+            // Update visual selection
+            answerOptions[answerIndex].classList.add('selected');
+
+            // In non-exam mode, show immediate feedback
+            if (!isExamMode) {
+                const originalQuestion = questions[questionIndex];
+                answerOptions.forEach((option, index) => {
+                    option.classList.remove('correct', 'incorrect');
+                    // Find the correct answer in the shuffled options
+                    const currentAnswers = Array.from(document.querySelectorAll('.option-text')).map(el => el.textContent);
+                    const correctAnswerText = originalQuestion.answers.find(a => a.correct).text;
+                    const correctIndex = currentAnswers.indexOf(correctAnswerText);
+                    
+                    if (index === correctIndex) {
+                        option.classList.add('correct');
+                    } else if (index === answerIndex) {
+                        option.classList.add('incorrect');
+                    }
+                    option.classList.add('disabled');
+                });
+            }
+
+            updateQuestionGrid();
+            updateMobileQuestionGrid();
+            updateExamQuestionGrid();
+            updateNavigationButtons();
+        }
+
+        // Navigation functions
+        function nextQuestion() {
+            if (currentQuestionIndex < selectedQuestionCount - 1) {
+                currentQuestionIndex++;
+                loadQuestion();
+                updateNavigationButtons();
+            }
+        }
+
+        function previousQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                loadQuestion();
+                updateNavigationButtons();
+            }
+        }
+
+        function jumpToQuestion(questionIndex) {
+            if (questionIndex < selectedQuestionCount) {
+                currentQuestionIndex = questionIndex;
+                loadQuestion();
+                updateNavigationButtons();
+            }
+        }
+
+        function jumpToQuestionNumber() {
+            const input = document.getElementById('jumpInput');
+            const questionNumber = parseInt(input.value);
+            
+            if (questionNumber >= 1 && questionNumber <= selectedQuestionCount) {
+                jumpToQuestion(questionNumber - 1);
+                input.value = '';
+            } else {
+                alert(`Please enter a number between 1 and ${selectedQuestionCount}`);
+            }
+        }
+
+        function updateNavigationButtons() {
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const finishBtn = document.getElementById('finishBtn');
+            const submitBtn = document.getElementById('submitBtn');
+
+            prevBtn.disabled = currentQuestionIndex === 0;
+            
+            if (currentQuestionIndex === selectedQuestionCount - 1) {
+                nextBtn.style.display = 'none';
+                if (isExamMode) {
+                    submitBtn.style.display = 'inline-block';
+                    finishBtn.style.display = 'none';
+                } else {
+                    finishBtn.style.display = 'inline-block';
+                    submitBtn.style.display = 'none';
+                }
+            } else {
+                nextBtn.style.display = 'inline-block';
+                finishBtn.style.display = 'none';
+                submitBtn.style.display = 'none';
+            }
+
+            // Show submit button in exam mode for instant results
+            if (isExamMode && currentQuestionIndex < selectedQuestionCount - 1) {
+                submitBtn.style.display = 'inline-block';
+            }
+        }
+
+        // Question grid functions
+        function createQuestionGrid() {
+            const grid = document.getElementById('questionGrid');
+            grid.innerHTML = '';
+
+            for (let i = 0; i < selectedQuestionCount; i++) {
+                const gridItem = document.createElement('div');
+                gridItem.className = 'grid-item';
+                gridItem.textContent = i + 1;
+                gridItem.onclick = () => jumpToQuestion(i);
+                grid.appendChild(gridItem);
+            }
+        }
+
+        function createMobileQuestionGrid() {
+            const grid = document.getElementById('mobileQuestionGrid');
+            grid.innerHTML = '';
+
+            for (let i = 0; i < selectedQuestionCount; i++) {
+                const gridItem = document.createElement('div');
+                gridItem.className = 'grid-item';
+                gridItem.textContent = i + 1;
+                gridItem.onclick = () => jumpToQuestion(i);
+                grid.appendChild(gridItem);
+            }
+        }
+
+        function createExamQuestionGrid() {
+            const grid = document.getElementById('examGridContainer');
+            grid.innerHTML = '';
+
+            for (let i = 0; i < selectedQuestionCount; i++) {
+                const gridItem = document.createElement('div');
+                gridItem.className = 'exam-grid-item';
+                gridItem.textContent = i + 1;
+                gridItem.onclick = () => jumpToQuestion(i);
+                grid.appendChild(gridItem);
+            }
+        }
+
+        function updateQuestionGrid() {
+            const gridItems = document.querySelectorAll('#questionGrid .grid-item');
+            gridItems.forEach((item, index) => {
+                item.classList.remove('current', 'answered', 'unanswered', 'correct', 'incorrect');
+                
+                const questionIndex = currentQuestionOrder[index];
+                if (index === currentQuestionIndex) {
+                    item.classList.add('current');
+                } else if (userAnswers[questionIndex] !== null) {
+                    if (isExamMode) {
+                        item.classList.add('answered');
+                    } else {
+                        // NEW: Check correctness for normal mode
+                        if (userAnswers[questionIndex].isCorrect) {
+                            item.classList.add('correct');
+                        } else {
+                            item.classList.add('incorrect');
+                        }
+                    }
+                } else {
+                    item.classList.add('unanswered');
+                }
+            });
+        }
+
+        function updateMobileQuestionGrid() {
+            const gridItems = document.querySelectorAll('#mobileQuestionGrid .grid-item');
+            gridItems.forEach((item, index) => {
+                item.classList.remove('current', 'answered', 'unanswered', 'correct', 'incorrect');
+                
+                const questionIndex = currentQuestionOrder[index];
+                if (index === currentQuestionIndex) {
+                    item.classList.add('current');
+                } else if (userAnswers[questionIndex] !== null) {
+                    if (isExamMode) {
+                        item.classList.add('answered');
+                    } else {
+                        // NEW: Check correctness for normal mode
+                        if (userAnswers[questionIndex].isCorrect) {
+                            item.classList.add('correct');
+                        } else {
+                            item.classList.add('incorrect');
+                        }
+                    }
+                } else {
+                    item.classList.add('unanswered');
+                }
+            });
+        }
+
+        function updateExamQuestionGrid() {
+            const gridItems = document.querySelectorAll('#examGridContainer .exam-grid-item');
+            gridItems.forEach((item, index) => {
+                item.classList.remove('current', 'answered', 'unanswered');
+                
+                const questionIndex = currentQuestionOrder[index];
+                if (index === currentQuestionIndex) {
+                    item.classList.add('current');
+                } else if (userAnswers[questionIndex] !== null) {
+                    item.classList.add('answered');
+                } else {
+                    item.classList.add('unanswered');
+                }
+            });
+        }
+
+        // Mobile dropdown functions
+        function toggleMobileDropdown() {
+            const content = document.getElementById('dropdownContent');
+            const arrow = document.getElementById('dropdownArrow');
+            
+            content.classList.toggle('expanded');
+            arrow.classList.toggle('expanded');
+        }
+
+        // Exam grid toggle functions
+        function toggleExamGrid() {
+            const container = document.getElementById('examGridContainer');
+            const toggle = document.getElementById('examGridToggle');
+            
+            examGridExpanded = !examGridExpanded;
+            
+            if (examGridExpanded) {
+                container.classList.remove('collapsed');
+                toggle.textContent = 'Collapse';
+            } else {
+                container.classList.add('collapsed');
+                toggle.textContent = 'Expand';
+            }
+        }
+
+        // Mode toggle functions
+        function toggleDarkMode() {
+            isDarkMode = !isDarkMode;
+            const btn = document.getElementById('darkModeBtn');
+            
+            if (isDarkMode) {
+                document.body.classList.add('dark-mode');
+                btn.classList.add('active');
+                btn.textContent = '☀️ Light Mode';
+            } else {
+                document.body.classList.remove('dark-mode');
+                btn.classList.remove('active');
+                btn.textContent = '🌙 Dark Mode';
+            }
+        }
+
+        function toggleAnswerMode() {
+            isAnswerMode = !isAnswerMode;
+            const btn = document.getElementById('answerModeBtn');
+            
+            if (isAnswerMode) {
+                btn.classList.add('active');
+                btn.textContent = '🔒 Hide Answers';
+            } else {
+                btn.classList.remove('active');
+                btn.textContent = '💡 Answer Mode';
+            }
+            
+            loadQuestion(); // Reload to apply answer mode styling
+        }
+
+        // NEW: Question shuffle mode for non-exam mode
+        function toggleQuestionShuffleMode() {
+            isQuestionShuffleMode = !isQuestionShuffleMode;
+            const btn = document.getElementById('questionShuffleModeBtn');
+            
+            if (isQuestionShuffleMode) {
+                btn.classList.add('active');
+                btn.textContent = '🔀 Shuffle: ON';
+                currentQuestionOrder = [...shuffledQuestionOrder];
+            } else {
+                btn.classList.remove('active');
+                btn.textContent = '🔀 Shuffle Questions';
+                currentQuestionOrder = [...originalQuestionOrder];
+            }
+            
+            // Reset to first question and reload
+            currentQuestionIndex = 0;
+            loadQuestion();
+            createQuestionGrid();
+            createMobileQuestionGrid();
+            updateNavigationButtons();
+        }
+
+        // NEW: Question shuffle toggle for exam mode
+        function toggleQuestionShuffle() {
+            isQuestionShuffleEnabled = !isQuestionShuffleEnabled;
+            const btn = document.getElementById('shuffleToggleBtn');
+            const settings = document.querySelector('.question-shuffle-settings');
+            const display = document.getElementById('questionShuffleDisplay');
+            const displayText = document.getElementById('shuffleDisplayText');
+            const resetBtn = document.getElementById('shuffleResetBtn');
+            
+            if (isQuestionShuffleEnabled) {
+                btn.classList.add('active');
+                btn.textContent = 'Enabled';
+                settings.classList.add('hidden');
+                display.classList.add('active');
+                displayText.textContent = 'Shuffle: ON';
+                resetBtn.classList.add('visible');
+                
+                // Apply shuffle
+                currentQuestionOrder = [...shuffledQuestionOrder];
+            } else {
+                btn.classList.remove('active');
+                btn.textContent = 'Enable';
+                settings.classList.remove('hidden');
+                display.classList.remove('active');
+                displayText.textContent = 'Shuffle: Off';
+                resetBtn.classList.remove('visible');
+                
+                // Restore original order
+                currentQuestionOrder = [...originalQuestionOrder];
+            }
+            
+            // Reset to first question and reload
+            currentQuestionIndex = 0;
+            loadQuestion();
+            createExamQuestionGrid();
+            updateNavigationButtons();
+        }
+
+        // NEW: Reset question shuffle
+        function resetQuestionShuffle() {
+            isQuestionShuffleEnabled = false;
+            const btn = document.getElementById('shuffleToggleBtn');
+            const settings = document.querySelector('.question-shuffle-settings');
+            const display = document.getElementById('questionShuffleDisplay');
+            const displayText = document.getElementById('shuffleDisplayText');
+            const resetBtn = document.getElementById('shuffleResetBtn');
+            
+            btn.classList.remove('active');
+            btn.textContent = 'Enable';
+            settings.classList.remove('hidden');
+            display.classList.remove('active');
+            displayText.textContent = 'Shuffle: Off';
+            resetBtn.classList.remove('visible');
+            
+            // Restore original order
+            currentQuestionOrder = [...originalQuestionOrder];
+            currentQuestionIndex = 0;
+            loadQuestion();
+            createExamQuestionGrid();
+            updateNavigationButtons();
+        }
+
+        function toggleExamMode() {
+            isExamMode = !isExamMode;
+            const btn = document.getElementById('examModeBtn');
+            const exitBtn = document.getElementById('exitBtnText');
+            const title = document.querySelector('.title');
+            
+            if (isExamMode) {
+                document.body.classList.add('exam-mode');
+                btn.classList.add('active');
+                btn.textContent = '📝 Exit Exam Mode';
+                exitBtn.textContent = 'Exit Exam Mode';
+                title.textContent = 'EXAM MODE';
+                
+                // Reset all answers and reload
+                userAnswers = new Array(questions.length).fill(null);
+                currentQuestionIndex = 0;
+                loadQuestion();
+                updateNavigationButtons();
+            } else {
+                document.body.classList.remove('exam-mode');
+                btn.classList.remove('active');
+                btn.textContent = '🎓 Simulate Exam Mode';
+                exitBtn.textContent = 'Exit';
+                title.textContent = 'Enhanced Quiz Application';
+                
+                loadQuestion(); // Reload to remove exam mode styling
+            }
+        }
+
+        // NEW: Enhanced question count functions
+        function setQuestionCount() {
+            const input = document.getElementById('questionCountInput');
+            const newCount = parseInt(input.value) || questions.length;
+            
+            if (newCount < 1 || newCount > questions.length) {
+                alert(`Please enter a number between 1 and ${questions.length}`);
+                input.value = selectedQuestionCount;
+                return;
+            }
+            
+            selectedQuestionCount = newCount;
+            
+            // Hide settings and show display
+            const settings = document.querySelector('.question-count-settings');
+            const display = document.getElementById('questionCountDisplay');
+            const displayText = document.getElementById('countDisplayText');
+            const resetBtn = document.getElementById('countResetDisplayBtn');
+            
+            settings.classList.add('hidden');
+            displayText.textContent = `${selectedQuestionCount} / ${questions.length}`;
+            resetBtn.classList.add('visible');
+            
+            // Reset quiz state
+            userAnswers = new Array(questions.length).fill(null);
+            currentQuestionIndex = 0;
+            
+            // Update UI
+            document.getElementById('questionCounter').textContent = `1 / ${selectedQuestionCount}`;
+            document.getElementById('jumpInput').max = selectedQuestionCount;
+            createQuestionGrid();
+            createMobileQuestionGrid();
+            createExamQuestionGrid();
+            loadQuestion();
+            updateNavigationButtons();
+        }
+
+        // NEW: Reset question count
+        function resetQuestionCount() {
+            selectedQuestionCount = questions.length;
+            
+            // Show settings and hide display
+            const settings = document.querySelector('.question-count-settings');
+            const display = document.getElementById('questionCountDisplay');
+            const displayText = document.getElementById('countDisplayText');
+            const resetBtn = document.getElementById('countResetDisplayBtn');
+            const input = document.getElementById('questionCountInput');
+            
+            settings.classList.remove('hidden');
+            displayText.textContent = `${questions.length} / ${questions.length}`;
+            resetBtn.classList.remove('visible');
+            input.value = questions.length;
+            
+            // Reset quiz state
+            userAnswers = new Array(questions.length).fill(null);
+            currentQuestionIndex = 0;
+            
+            // Update UI
+            document.getElementById('questionCounter').textContent = `1 / ${selectedQuestionCount}`;
+            document.getElementById('jumpInput').max = selectedQuestionCount;
+            createQuestionGrid();
+            createMobileQuestionGrid();
+            createExamQuestionGrid();
+            loadQuestion();
+            updateNavigationButtons();
+        }
+
+        // Timer functions
+        function startTimer() {
+            const minutes = parseInt(document.getElementById('minutesInput').value) || 0;
+            const seconds = parseInt(document.getElementById('secondsInput').value) || 0;
+            const totalSeconds = minutes * 60 + seconds;
+
+            if (totalSeconds <= 0) {
+                alert('Please set a valid time');
+                return;
+            }
+
+            timerActive = true;
+            timerExpired = false;
+            let remainingTime = totalSeconds;
+
+            const timer = document.getElementById('timer');
+            const timerDisplay = document.getElementById('timerDisplay');
+            const timerResetBtn = document.getElementById('timerResetBtn');
+            const timerSettings = document.querySelector('.timer-settings');
+
+            timer.classList.add('active');
+            timerResetBtn.classList.add('visible');
+            timerSettings.classList.add('hidden');
+
+            timerInterval = setInterval(() => {
+                const minutes = Math.floor(remainingTime / 60);
+                const seconds = remainingTime % 60;
+                timerDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+
+                if (remainingTime <= 0) {
+                    clearInterval(timerInterval);
+                    timerExpired = true;
+                    timerActive = false;
+                    timer.classList.remove('active');
+                    timerDisplay.textContent = 'Time expired!';
+                    
+                    // Show timer expired overlay
+                    document.getElementById('timerExpiredOverlay').classList.add('visible');
+                    document.getElementById('quizSection').classList.add('timer-expired');
+                    
+                    // Auto-submit quiz
+                    setTimeout(() => {
+                        finishQuiz();
+                    }, 3000);
+                }
+
+                remainingTime--;
+            }, 1000);
+        }
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+            timerActive = false;
+            timerExpired = false;
+
+            const timer = document.getElementById('timer');
+            const timerDisplay = document.getElementById('timerDisplay');
+            const timerResetBtn = document.getElementById('timerResetBtn');
+            const timerSettings = document.querySelector('.timer-settings');
+
+            timer.classList.remove('active');
+            timerResetBtn.classList.remove('visible');
+            timerSettings.classList.remove('hidden');
+            timerDisplay.textContent = 'No timer set';
+
+            document.getElementById('timerExpiredOverlay').classList.remove('visible');
+            document.getElementById('quizSection').classList.remove('timer-expired');
+
+            loadQuestion(); // Reload to remove timer expired styling
+        }
+
+        function hideTimerExpiredOverlay() {
+            document.getElementById('timerExpiredOverlay').classList.remove('visible');
+        }
+
+        // Quiz completion
+        function finishQuiz() {
+            const answeredQuestions = userAnswers.slice(0, selectedQuestionCount).filter(answer => answer !== null).length;
+            const correctAnswers = userAnswers.slice(0, selectedQuestionCount).reduce((count, answer, index) => {
+                if (answer !== null && answer.isCorrect) {
+                    return count + 1;
+                }
+                return count;
+            }, 0);
+
+            const percentage = Math.round((correctAnswers / selectedQuestionCount) * 100);
+            const passed = percentage >= 60;
+
+            if (isExamMode) {
+                // Show result overlay for exam mode
+                const resultOverlay = document.getElementById('resultOverlay');
+                const resultMessage = document.getElementById('resultMessage');
+                const resultTitle = document.getElementById('resultTitle');
+                const resultStats = document.getElementById('resultStats');
+
+                resultTitle.textContent = passed ? '🎉 PASSED!' : '❌ FAILED';
+                resultTitle.className = `result-title ${passed ? 'passed' : 'failed'}`;
+                resultMessage.className = `result-message ${passed ? 'passed' : 'failed'}`;
+
+                resultStats.innerHTML = `
+                    <strong>Questions Answered:</strong> ${answeredQuestions} / ${selectedQuestionCount}<br>
+                    <strong>Correct Answers:</strong> ${correctAnswers} / ${selectedQuestionCount}<br>
+                    <strong>Percentage:</strong> ${percentage}%<br><br>
+                    <em>${passed ? 'Congratulations! You passed the exam.' : 'You need 60% to pass. Better luck next time!'}</em>
+                `;
+
+                resultOverlay.classList.add('visible');
+            } else {
+                // Show alert for normal mode
+                let message = `Quiz Completed!\n\n`;
+                message += `Questions Answered: ${answeredQuestions} / ${selectedQuestionCount}\n`;
+                message += `Correct Answers: ${correctAnswers} / ${selectedQuestionCount}\n`;
+                message += `Percentage: ${percentage}%`;
+
+                alert(message);
+            }
+        }
+
+        function hideResultOverlay() {
+            document.getElementById('resultOverlay').classList.remove('visible');
+        }
+
+        function exitQuiz() {
+            if (isExamMode) {
+                toggleExamMode();
+            } else {
+                if (confirm('Are you sure you want to exit the quiz?')) {
+                    window.close();
+                }
+            }
+        }
+
+        // Initialize the quiz when page loads
+        document.addEventListener('DOMContentLoaded', initializeQuiz);
+    </script>
+</body>
+</html>
